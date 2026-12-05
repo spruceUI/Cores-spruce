@@ -61,7 +61,9 @@ jobs:
         run: |
           docker run --rm -v ${{ github.workspace }}/arqsat:/arqsat -v ${{ github.workspace }}/output:/output -w /arqsat cores-arm64 \
             bash -c '
-              env -u CMAKE_TOOLCHAIN_FILE cmake -S . -B build-arm64 -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+              env -u CMAKE_TOOLCHAIN_FILE cmake -S arqulators/tools/spirv -B build-spirv-host -DCMAKE_BUILD_TYPE=Release \
+              && cmake --build build-spirv-host -j$(nproc) --target arqulators-spirv \
+              && env -u CMAKE_TOOLCHAIN_FILE cmake -S . -B build-arm64 -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DARQULATORS_SPIRV_TOOL=/arqsat/build-spirv-host/arqulators-spirv -DCMAKE_BUILD_TYPE=Release \
               && cmake --build build-arm64 -j$(nproc) --target arq_sat_libretro \
               && cp build-arm64/arq_sat_libretro.so /output/cores64/
             '
@@ -71,7 +73,7 @@ jobs:
           mkdir -p output/cores
           docker run --rm -v ${{ github.workspace }}/arqsat:/arqsat -v ${{ github.workspace }}/output:/output -w /arqsat cores-armhf \
             bash -c '
-              env -u CMAKE_TOOLCHAIN_FILE cmake -S . -B build-armhf -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+              env -u CMAKE_TOOLCHAIN_FILE cmake -S . -B build-armhf -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DARQULATORS_SPIRV_TOOL=/arqsat/build-spirv-host/arqulators-spirv -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard" \
                 -DCMAKE_CXX_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard" \
               && cmake --build build-armhf -j$(nproc) --target arq_sat_libretro \
