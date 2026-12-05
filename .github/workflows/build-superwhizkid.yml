@@ -65,6 +65,8 @@ jobs:
             cores-arm64 \
             bash -c '
               set -euo pipefail
+              apt-get update
+              apt-get install -y --no-install-recommends cc65
               cmake -S . -B build-arm64 -DCMAKE_BUILD_TYPE=Release
               cmake --build build-arm64 --parallel "$(nproc)" --target superwhizkid_libretro
             '
@@ -79,6 +81,8 @@ jobs:
             cores-armhf \
             bash -c '
               set -euo pipefail
+              apt-get update
+              apt-get install -y --no-install-recommends cc65
               cmake -S . -B build-armhf -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard"
               cmake --build build-armhf --parallel "$(nproc)" --target superwhizkid_libretro
