@@ -19,7 +19,7 @@ mkdir -p "$(dirname /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.4.tar.bz2 /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2
 echo 'f7554be1a56cdff468b58fc1c29b95b64864c590038dd309c7a978c7116908f7  /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2' | sha256sum -c -
 mkdir -p "$(dirname /home/docker/Lakka/sources/cmake/cmake-3.19.2.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://mirror.download.it/lfs/pub/blfs/conglomeration/cmake/cmake-3.19.2.tar.gz /home/docker/Lakka/sources/cmake/cmake-3.19.2.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/Kitware/CMake/releases/download/v3.19.2/cmake-3.19.2.tar.gz /home/docker/Lakka/sources/cmake/cmake-3.19.2.tar.gz
 echo 'e3e0fd3b23b7fb13e1a856581078e0776ffa2df4e9d3164039c36d3315e0c7f0  /home/docker/Lakka/sources/cmake/cmake-3.19.2.tar.gz' | sha256sum -c -
 cd /home/docker/Lakka
 set +u
