@@ -54,7 +54,11 @@ jobs:
             git -C arqatr checkout "$REF"
           fi
           git -C arqatr submodule update --init --recursive
-          patch -d arqatr -p1 < patches/arqatr/pokey-case-statement.patch
+          if grep -Fq 'case 10: {' arqatr/src/common/pokey.c; then
+            echo "POKEY case already has a scoped block"
+          else
+            patch -d arqatr -p1 < patches/arqatr/pokey-case-statement.patch
+          fi
           mkdir -p output/cores64 output/info
           cp arqatr/libretro/arq_atr_libretro.info output/info/
 
