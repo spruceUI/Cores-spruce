@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# moonlight: cores-experimental standalone recipe moonlight (c40801e), as `cores.py standalone script` renders it,
+# moonlight: standalone recipe moonlight,
 # with patches at /work/patches/. Runs in cores-standalone-moonlight:v1 (archive cores-standalone-moonlight-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -20,13 +20,13 @@ test "$(git -C /build/moonlight rev-parse 'HEAD^{tree}')" = 26b685f56faaf8998756
 git -C /build/moonlight submodule update --init --recursive --depth 1 -q
 git -C /build/moonlight rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /build/openssl-3.3.1.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/openssl/openssl/releases/download/openssl-3.3.1/openssl-3.3.1.tar.gz /build/openssl-3.3.1.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/openssl/openssl/releases/download/openssl-3.3.1/openssl-3.3.1.tar.gz /build/openssl-3.3.1.tar.gz
 echo '777cd596284c883375a2a7a11bf5d2786fc5413255efab20c50d6ffe6d020b7e  /build/openssl-3.3.1.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/curl-8.7.1.tar.xz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://curl.se/download/curl-8.7.1.tar.xz /build/curl-8.7.1.tar.xz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://curl.se/download/curl-8.7.1.tar.xz /build/curl-8.7.1.tar.xz
 echo '6fea2aac6a4610fbd0400afb0bcddbe7258a64c63f1f68e5855ebc0c659710cd  /build/curl-8.7.1.tar.xz' | sha256sum -c -
 mkdir -p "$(dirname /build/ffmpeg-4.4.5.tar.xz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz /build/ffmpeg-4.4.5.tar.xz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz /build/ffmpeg-4.4.5.tar.xz
 echo 'f9514e0d3515aee5a271283df71636e1d1ff7274b15853bcd84e144be416ab07  /build/ffmpeg-4.4.5.tar.xz' | sha256sum -c -
 cd /build/moonlight
 set +u +o pipefail

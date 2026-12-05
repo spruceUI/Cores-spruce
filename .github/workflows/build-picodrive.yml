@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       core_ref:
-        description: 'Core git ref (commit/tag/branch); default: the commit cores-experimental tested, blank for latest'
+        description: 'Core git ref (commit/tag/branch); default: the tested commit, blank for latest'
         default: 'f0d4a0118a9733a1f10bce5a4ac772c474f9300d'
   workflow_call:
     inputs:

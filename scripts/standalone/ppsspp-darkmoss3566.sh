@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ppsspp-darkmoss3566: cores-experimental standalone recipe ppsspp-darkmoss3566 (9f6b4d3), as `cores.py standalone script` renders it,
+# ppsspp-darkmoss3566: standalone recipe ppsspp-darkmoss3566,
 # with patches at /work/patches/. Runs in cores-standalone-flip:v1 (archive cores-standalone-flip-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

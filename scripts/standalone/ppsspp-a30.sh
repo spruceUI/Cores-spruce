@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ppsspp-a30: cores-experimental standalone recipe ppsspp-a30 (9f6b4d3), as `cores.py standalone script` renders it,
+# ppsspp-a30: standalone recipe ppsspp-a30,
 # with patches at /work/patches/. Runs in cores-standalone-armhf:v1 (archive cores-standalone-armhf-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

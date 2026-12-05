@@ -11,11 +11,12 @@ Build bot for libretro cores targeting spruceOS handheld devices. Builds 32-bit 
 
 ## How it works
 
-- Two Docker images (cached on the `toolchains` release) provide cross-compilation environments
+- Two Docker images (cached on the `toolchains` release) provide cross-compilation environments; the standalone
+  recipes' images and the EasyRPG inputs (`easyrpg-*`) are on the same release
 - Each core has its own GitHub Actions workflow — trigger individually or use **Build All Cores** to build everything in parallel
 - Output: one zip per core containing `cores/` (armhf), `cores64/` (arm64), and a `.info` metadata file
 - Built cores are uploaded to the `beta-{branch}` release
-- Some workflows default `core_ref` to the commit that [cores-experimental](https://github.com/spruceUI/cores-experimental) builds and load-tests, with its flags and patches (`patches/<core>/`); a blank `core_ref` builds upstream's latest
+- Some workflows default `core_ref` to a tested commit, built with its flags and patches (`patches/<core>/`); a blank `core_ref` builds upstream's latest
 
 ## Usage
 
@@ -25,18 +26,16 @@ Build bot for libretro cores targeting spruceOS handheld devices. Builds 32-bit 
 4. **Build a standalone emulator or app**: run `Build <name>` (AdvanceMAME, BigPEmu, Flycast standalone, GameTank
    standalone, GVU, Moonlight, Mupen64Plus standalone, OpenBOR, PPSSPP, ScummVM, vtree, YabaSanshiro standalone), or
    `Build All Standalones`. Each build
-   is a cores-experimental recipe in `scripts/standalone/`, run in that repo's image from its `toolchains` release
+   is a recipe in `scripts/standalone/`, run in its image from this repo's `toolchains` release
    (checked by sha256). `check.py` checks the libraries each build needs and compares its files with what spruce
    ships. The zip holds the files at their card paths. `azahar` and `yabasanshiro` are cores built the same
    way, and are part of Build All Cores.
 
-## What the cores-experimental recipes ship
+## What the recipes ship
 
-Each recipe below rebuilds, byte for byte, what spruceOS ships
-([cores-experimental](https://github.com/spruceUI/cores-experimental) checks this; spruceOS `Development` 7592638d0,
-and 46845acd1 for AdvanceMAME, Moonlight, OpenBOR, YabaSanshiro standalone and uae4arm's arm64 half). The scripts in
-`scripts/standalone/` were rendered from cores-experimental 9f6b4d3, those five from c40801e, and
-`yabasanshiro-libretro.sh` from f6aaaed (spruceOS 0a8405c67, which gave the core its plain name). Devices are spruce's
+Each recipe below rebuilds, byte for byte, what spruceOS ships (checked against spruceOS `Development` 7592638d0;
+46845acd1 for AdvanceMAME, Moonlight, OpenBOR, YabaSanshiro standalone and uae4arm's arm64 half; 0a8405c67, which
+gave the core its plain name, for `yabasanshiro-libretro.sh`). Devices are spruce's
 `$PLATFORM` groups (`spruce/scripts/helperFunctions.sh`):
 - `DARKMOSS`: RGB30, RGB20SX, RG353M, E5 Plus, Miniloong, A10 Mini, XU Mini M, G350, V10, Pixel 2 on dArkMoss
 - `OAKMOSS_A133P`: MagicX Zero 28, Zero 40, XU20; Powkiddy V90S, V20

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# yabasanshiro-arm64-pgo: cores-experimental standalone recipe yabasanshiro-arm64-pgo (c40801e), as `cores.py standalone script` renders it,
+# yabasanshiro-arm64-pgo: standalone recipe yabasanshiro-arm64-pgo,
 # with patches at /work/patches/. Runs in cores-standalone-yabasanshiro-pgo:v2 (archive cores-standalone-yabasanshiro-pgo-v2.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

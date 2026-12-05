@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       core_ref:
-        description: 'Core git ref (commit/tag/branch); default: the commit cores-experimental tested, blank for latest'
+        description: 'Core git ref (commit/tag/branch); default: the tested commit, blank for latest'
         default: 'dafd48fad7510ebc2f90ebdee8331bbdcf65fd49'
   workflow_call:
     inputs:
@@ -16,8 +16,8 @@ permissions:
   contents: write
 
 jobs:
-  # The 64-bit core spruce ships is Lakka v4.x's RPi3-Composite build: cores-experimental's recipe
-  # (scripts/standalone/) rebuilds it with Lakka's own build system, in that repo's image (about 50 minutes).
+  # The 64-bit core spruce ships is Lakka v4.x's RPi3-Composite build: its recipe
+  # (scripts/standalone/) rebuilds it with Lakka's own build system, in its image (about 50 minutes).
   arm64:
     runs-on: ubuntu-latest
     timeout-minutes: 300
@@ -33,7 +33,7 @@ jobs:
         run: |
           found="$(python3 -c 'import json, sys; r = json.load(open(sys.argv[1]))[sys.argv[2]]; print(r["archive"], r["archive_sha256"])' "$MANIFEST" "$RECIPE")"
           read -r archive sha <<< "$found"
-          gh release download toolchains -R spruceUI/cores-experimental --pattern "$archive" --dir "$RUNNER_TEMP"
+          gh release download toolchains --pattern "$archive" --dir "$RUNNER_TEMP"
           echo "$sha  $RUNNER_TEMP/$archive" | sha256sum -c -
           # docker load prints the image's tag, or only its ID on a containerd image store.
           image="$(gunzip -c "$RUNNER_TEMP/$archive" | docker load | sed -n 's/^Loaded image\( ID\)\{0,1\}: //p' | tail -1)"

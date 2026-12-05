@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ppsspp-h700: cores-experimental standalone recipe ppsspp-h700 (9f6b4d3), as `cores.py standalone script` renders it,
+# ppsspp-h700: standalone recipe ppsspp-h700,
 # with patches at /work/patches/. Runs in cores-standalone-ppsspp:v1 (archive cores-standalone-ppsspp-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

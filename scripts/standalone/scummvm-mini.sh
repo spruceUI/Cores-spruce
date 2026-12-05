@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scummvm-mini: cores-experimental standalone recipe scummvm-mini (9f6b4d3), as `cores.py standalone script` renders it,
+# scummvm-mini: standalone recipe scummvm-mini,
 # with patches at /work/patches/. Runs in cores-standalone-mini:v1 (archive cores-standalone-mini-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -20,19 +20,19 @@ git clone --filter=blob:none --no-checkout https://github.com/divideconcept/Flui
 git -C /tmp/FluidLite checkout -q 4a01cf1c67419e71da971d209f2855bbf4f3bab8
 test "$(git -C /tmp/FluidLite rev-parse 'HEAD^{tree}')" = dc021a2d5af7fc8aec051b369dc63eb759f7853b
 mkdir -p "$(dirname /tmp/libogg-1.3.5.tar.xz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz /tmp/libogg-1.3.5.tar.xz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz /tmp/libogg-1.3.5.tar.xz
 echo 'c4d91be36fc8e54deae7575241e03f4211eb102afb3fc0775fbbc1b740016705  /tmp/libogg-1.3.5.tar.xz' | sha256sum -c -
 mkdir -p "$(dirname /tmp/libvorbis-1.3.7.tar.xz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz /tmp/libvorbis-1.3.7.tar.xz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz /tmp/libvorbis-1.3.7.tar.xz
 echo 'b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b  /tmp/libvorbis-1.3.7.tar.xz' | sha256sum -c -
 mkdir -p "$(dirname /tmp/libtheora-1.1.1.tar.bz2)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.bz2 /tmp/libtheora-1.1.1.tar.bz2
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.bz2 /tmp/libtheora-1.1.1.tar.bz2
 echo 'b6ae1ee2fa3d42ac489287d3ec34c5885730b1296f0801ae577a35193d3affbc  /tmp/libtheora-1.1.1.tar.bz2' | sha256sum -c -
 mkdir -p "$(dirname /tmp/libjpeg-turbo-3.0.1.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.0.1/libjpeg-turbo-3.0.1.tar.gz /tmp/libjpeg-turbo-3.0.1.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.0.1/libjpeg-turbo-3.0.1.tar.gz /tmp/libjpeg-turbo-3.0.1.tar.gz
 echo '22429507714ae147b3acacd299e82099fce5d9f456882fc28e252e4579ba2a75  /tmp/libjpeg-turbo-3.0.1.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /tmp/giflib-5.2.1.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://sourceforge.net/projects/giflib/files/giflib-5.2.1.tar.gz/download /tmp/giflib-5.2.1.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://sourceforge.net/projects/giflib/files/giflib-5.2.1.tar.gz/download /tmp/giflib-5.2.1.tar.gz
 echo '31da5562f44c5f15d63340a09a4fd62b48c45620cd302f77a6d9acf0077879bd  /tmp/giflib-5.2.1.tar.gz' | sha256sum -c -
 git -C /build/scummvm apply --check /work/patches/scummvm/common-1-cacert-env.patch
 git -C /build/scummvm apply /work/patches/scummvm/common-1-cacert-env.patch

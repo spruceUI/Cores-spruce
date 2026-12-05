@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# flycast-libretro-t3: cores-experimental standalone recipe flycast-libretro-t3 (9f6b4d3), as `cores.py standalone script` renders it,
+# flycast-libretro-t3: standalone recipe flycast-libretro-t3,
 # with patches at /work/patches/. Runs in cores-standalone-yabasanshiro-pgo:v2 (archive cores-standalone-yabasanshiro-pgo-v2.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

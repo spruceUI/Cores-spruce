@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gvu-arm64: cores-experimental standalone recipe gvu-arm64 (9f6b4d3), as `cores.py standalone script` renders it,
+# gvu-arm64: standalone recipe gvu-arm64,
 # with patches at /work/patches/. Runs in cores-standalone-gvu-arm64:v2 (archive cores-standalone-gvu-arm64-v2.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -16,31 +16,31 @@ git -C /src checkout -q da3e0337ae65b6a12883f36fe7d222de0f4653a8
 test "$(git -C /src rev-parse 'HEAD^{tree}')" = e2571481f81b0e94e1a9a987b65088950a25d1d5
 git -C /src rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /build/SDL2-2.26.5.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/release/SDL2-2.26.5.tar.gz /build/SDL2-2.26.5.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/release/SDL2-2.26.5.tar.gz /build/SDL2-2.26.5.tar.gz
 echo 'ad8fea3da1be64c83c45b1d363a6b4ba8fd60f5bde3b23ec73855709ec5eabf7  /build/SDL2-2.26.5.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/libjpeg-turbo-2.1.5.1.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/2.1.5.1/libjpeg-turbo-2.1.5.1.tar.gz /build/libjpeg-turbo-2.1.5.1.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/2.1.5.1/libjpeg-turbo-2.1.5.1.tar.gz /build/libjpeg-turbo-2.1.5.1.tar.gz
 echo '2fdc3feb6e9deb17adec9bafa3321419aa19f8f4e5dea7bf8486844ca22207bf  /build/libjpeg-turbo-2.1.5.1.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/libpng-1.6.39.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://download.sourceforge.net/libpng/libpng-1.6.39.tar.gz /build/libpng-1.6.39.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://download.sourceforge.net/libpng/libpng-1.6.39.tar.gz /build/libpng-1.6.39.tar.gz
 echo 'af4fb7f260f839919e5958e5ab01a275d4fe436d45442a36ee62f73e5beb75ba  /build/libpng-1.6.39.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/freetype-2.13.0.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://download.savannah.gnu.org/releases/freetype/freetype-2.13.0.tar.gz /build/freetype-2.13.0.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://download.savannah.gnu.org/releases/freetype/freetype-2.13.0.tar.gz /build/freetype-2.13.0.tar.gz
 echo 'a7aca0e532a276ea8d85bd31149f0a74c33d19c8d287116ef8f5f8357b4f1f80  /build/freetype-2.13.0.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/SDL2_image-2.6.3.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/projects/SDL_image/release/SDL2_image-2.6.3.tar.gz /build/SDL2_image-2.6.3.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/projects/SDL_image/release/SDL2_image-2.6.3.tar.gz /build/SDL2_image-2.6.3.tar.gz
 echo '931c9be5bf1d7c8fae9b7dc157828b7eee874e23c7f24b44ba7eff6b4836312c  /build/SDL2_image-2.6.3.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/SDL2_ttf-2.20.2.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/projects/SDL_ttf/release/SDL2_ttf-2.20.2.tar.gz /build/SDL2_ttf-2.20.2.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/projects/SDL_ttf/release/SDL2_ttf-2.20.2.tar.gz /build/SDL2_ttf-2.20.2.tar.gz
 echo '9dc71ed93487521b107a2c4a9ca6bf43fb62f6bddd5c26b055e6b91418a22053  /build/SDL2_ttf-2.20.2.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/ffmpeg-5.1.6.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ffmpeg.org/releases/ffmpeg-5.1.6.tar.gz /build/ffmpeg-5.1.6.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ffmpeg.org/releases/ffmpeg-5.1.6.tar.gz /build/ffmpeg-5.1.6.tar.gz
 echo '2a963f9f627dc55cac7ce4d2bb2e063ce52c8ab57185d2b592a631c36be56fda  /build/ffmpeg-5.1.6.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/openssl-1.1.1w.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/openssl/openssl/releases/download/OpenSSL_1_1_1w/openssl-1.1.1w.tar.gz /build/openssl-1.1.1w.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/openssl/openssl/releases/download/OpenSSL_1_1_1w/openssl-1.1.1w.tar.gz /build/openssl-1.1.1w.tar.gz
 echo 'cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8  /build/openssl-1.1.1w.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /build/curl-8.7.1.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://curl.se/download/curl-8.7.1.tar.gz /build/curl-8.7.1.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://curl.se/download/curl-8.7.1.tar.gz /build/curl-8.7.1.tar.gz
 echo 'f91249c87f68ea00cf27c44fdfa5a78423e41e71b7d408e5901a9896d905c495  /build/curl-8.7.1.tar.gz' | sha256sum -c -
 cd /src
 set +u +o pipefail

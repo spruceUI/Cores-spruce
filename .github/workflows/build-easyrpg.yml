@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       core_ref:
-        description: 'Core git ref (commit/tag/branch); default: the commit cores-experimental tested, blank for latest'
+        description: 'Core git ref (commit/tag/branch); default: the tested commit, blank for latest'
         default: '0582a5eb8a442824c8aad0495443824b3c8afb08'
   workflow_call:
     inputs:
@@ -46,7 +46,7 @@ jobs:
           gunzip -c cores-arm64.tar.gz | docker load
           gunzip -c cores-armhf.tar.gz | docker load
 
-      # scripts/build-easyrpg.sh: cores-experimental's recipe, with its static dependencies built in the image.
+      # scripts/build-easyrpg.sh: the recipe, with its static dependencies built in the image.
       - name: Build arm64
         env:
           CORE_REF: ${{ inputs.core_ref }}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ppsspp-smartpros: cores-experimental standalone recipe ppsspp-smartpros (9f6b4d3), as `cores.py standalone script` renders it,
+# ppsspp-smartpros: standalone recipe ppsspp-smartpros,
 # with patches at /work/patches/. Runs in cores-standalone-tsps:v1 (archive cores-standalone-tsps-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

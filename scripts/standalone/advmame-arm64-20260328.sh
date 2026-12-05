@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# advmame-arm64-20260328: cores-experimental standalone recipe advmame-arm64-20260328 (c40801e), as `cores.py standalone script` renders it,
+# advmame-arm64-20260328: standalone recipe advmame-arm64-20260328,
 # with patches at /work/patches/. Runs in cores-standalone-advmame:v1 (archive cores-standalone-advmame-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

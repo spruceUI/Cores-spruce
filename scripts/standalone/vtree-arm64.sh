@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vtree-arm64: cores-experimental standalone recipe vtree-arm64 (9f6b4d3), as `cores.py standalone script` renders it,
+# vtree-arm64: standalone recipe vtree-arm64,
 # with patches at /work/patches/. Runs in cores-standalone-vtree:v1 (archive cores-standalone-vtree-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

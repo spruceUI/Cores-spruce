@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# uae4arm-lakka-rpi3-composite-20240502: cores-experimental standalone recipe uae4arm-lakka-rpi3-composite-20240502 (c40801e), as `cores.py standalone script` renders it,
+# uae4arm-lakka-rpi3-composite-20240502: standalone recipe uae4arm-lakka-rpi3-composite-20240502,
 # with patches at /work/patches/. Runs in cores-standalone-lakka-focal:v1 (archive cores-standalone-lakka-focal-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -13,10 +13,10 @@ git -C /home/docker/Lakka checkout -q faf53a9754f4184a69a51c7e31ec042b555a5056
 test "$(git -C /home/docker/Lakka rev-parse 'HEAD^{tree}')" = 0326ab1ddac94273ace16aa44bdda41de28c911c
 git -C /home/docker/Lakka rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /home/docker/Lakka/sources/gmp/gmp-6.2.1.tar.xz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ftp.gnu.org/gnu/gmp/gmp-6.2.1.tar.xz /home/docker/Lakka/sources/gmp/gmp-6.2.1.tar.xz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ftp.gnu.org/gnu/gmp/gmp-6.2.1.tar.xz /home/docker/Lakka/sources/gmp/gmp-6.2.1.tar.xz
 echo 'fd4829912cddd12f84181c3451cc752be224643e87fac497b69edddadc49b4f2  /home/docker/Lakka/sources/gmp/gmp-6.2.1.tar.xz' | sha256sum -c -
 mkdir -p "$(dirname /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.4.tar.bz2 /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.4.tar.bz2 /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2
 echo 'f7554be1a56cdff468b58fc1c29b95b64864c590038dd309c7a978c7116908f7  /home/docker/Lakka/sources/alsa-lib/alsa-lib-1.2.4.tar.bz2' | sha256sum -c -
 mkdir -p "$(dirname /home/docker/Lakka/sources/cmake/cmake-3.19.2.tar.gz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/Kitware/CMake/releases/download/v3.19.2/cmake-3.19.2.tar.gz /home/docker/Lakka/sources/cmake/cmake-3.19.2.tar.gz

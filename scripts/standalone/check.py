@@ -3,10 +3,10 @@
 
 Usage: check.py <recipes.json> <recipe> <output dir> <card dir>
 
-<output dir> is what the recipe's script wrote: dist/ and elf.tsv. The checks are cores-experimental's
-(corebuild/standalone.py). Every mapped output must exist, and every library a built ELF needs must be on the device
-or shipped by the build, and must not be forbidden. The files are also compared with the sha256 that spruce ships;
-that comparison is reported, not required. The mapped files are copied to <card dir> at their card paths.
+<output dir> is what the recipe's script wrote: dist/ and elf.tsv. Every mapped output must exist, and every library
+a built ELF needs must be on the device or shipped by the build, and must not be forbidden. The files are also
+compared with the sha256 that spruce ships; that comparison is reported, not required. The mapped files are copied
+to <card dir> at their card paths.
 """
 import hashlib
 import json

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build easyrpg_libretro.so in a Cores-spruce image the way cores-experimental does: its pinned sources, built into
-# one static dependency prefix, then EasyRPG Player with the same CMake options. Run as root inside the image.
+# Build easyrpg_libretro.so in a Cores-spruce image: its pinned sources, built into
+# one static dependency prefix, then EasyRPG Player with the CMake options below. Run as root inside the image.
 # Usage: build-easyrpg.sh arm64|armhf <Player ref, empty for the latest> <output dir>
 set -euo pipefail
 ARCH=${1:?usage: build-easyrpg.sh arm64|armhf <ref> <output dir>}
 REF=${2-}
 OUT=${3:?usage: build-easyrpg.sh arm64|armhf <ref> <output dir>}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-INPUTS=https://raw.githubusercontent.com/spruceUI/cores-experimental/bf77711d2a96274536dbad05b8c5a76bd71ed661/toolchain-inputs
+INPUTS=https://github.com/spruceUI/Cores-spruce/releases/download/toolchains
 case "$ARCH" in
   arm64) HOST=aarch64-linux-gnu PROC=aarch64 MPG_CPU=generic
          LIBDIR=/usr/lib/aarch64-linux-gnu INCDIR=/usr/include HOST_AR=aarch64-linux-gnu-gcc-ar ;;
@@ -17,7 +17,7 @@ case "$ARCH" in
   *) echo "usage: build-easyrpg.sh arm64|armhf <ref> <output dir>" >&2; exit 2 ;;
 esac
 PREFIX=/usr/local/easyrpg-deps-$ARCH
-# cores-experimental's images have no CMake toolchain file; the steps below name the cross tools themselves.
+# Built without the image's CMake toolchain file; the steps below name the cross tools themselves.
 unset CMAKE_TOOLCHAIN_FILE
 W=$(mktemp -d)
 cd "$W"
@@ -29,7 +29,7 @@ else apt-get install -y -qq --no-install-recommends python3 curl; fi
 
 while read -r sum name; do
   [ "$ARCH" = arm64 ] && [ "$name" = libpng.tar.gz ] && continue
-  curl -fsSL --retry 3 -o "$name" "$INPUTS/$name"
+  curl -fsSL --retry 3 -o "$name" "$INPUTS/easyrpg-$name"
   echo "$sum  $name" | sha256sum -c -
 done <<'SUMS'
 e79216260d5dffe809bda840be48ab0eec7737b2bb9f02d2275c1b46344ea7b7  inih.tar.gz
@@ -46,7 +46,7 @@ e8203efface3b2758225b9b385ed8191bb82b5a45ff6817d7799ef1eb96c8ebb  mpg123.tar.gz
 ef0d29242cfa7eb9b00fa068ae7d3049516f5bba20d47f815254fb777f7900d1  icu-fix-data.patch
 SUMS
 
-# inih r58, static, where cores-experimental's images put it.
+# inih r58, static, into the target library and include folders.
 mkdir inih && tar -xzf inih.tar.gz -C inih --strip-components=1
 "$HOST-gcc" -O2 -fPIC -c inih/ini.c -o inih/ini.o
 "$HOST_AR" rcs inih/libinih.a inih/ini.o

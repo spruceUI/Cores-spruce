@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# azahar-libretro: cores-experimental standalone recipe azahar-libretro (9f6b4d3), as `cores.py standalone script` renders it,
+# azahar-libretro: standalone recipe azahar-libretro,
 # with patches at /work/patches/. Runs in cores-standalone-azahar:v1 (archive cores-standalone-azahar-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -14,7 +14,7 @@ test "$(git -C /home/ark/rk3566_core_builds/azahar rev-parse 'HEAD^{tree}')" = a
 git -C /home/ark/rk3566_core_builds/azahar submodule update --init --recursive --depth 1 -q
 git -C /home/ark/rk3566_core_builds/azahar rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /home/ark/rk3566_core_builds/pgo/azahar-nano-merged-20261020.profdata.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/christianhaitian/rk3566_core_builds/e76af8133b07c4faf75c203e029a94531fc1420e/pgo/azahar-nano-merged-20261020.profdata.gz /home/ark/rk3566_core_builds/pgo/azahar-nano-merged-20261020.profdata.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/christianhaitian/rk3566_core_builds/e76af8133b07c4faf75c203e029a94531fc1420e/pgo/azahar-nano-merged-20261020.profdata.gz /home/ark/rk3566_core_builds/pgo/azahar-nano-merged-20261020.profdata.gz
 echo '6709d16b1345ec79ce3a91b842b6cf435093f530c93fd592a755cd5a61888df0  /home/ark/rk3566_core_builds/pgo/azahar-nano-merged-20261020.profdata.gz' | sha256sum -c -
 git -C /home/ark/rk3566_core_builds/azahar apply --check /work/patches/azahar/azahar-patch-000-gammaos-azahar-nano.patch
 git -C /home/ark/rk3566_core_builds/azahar apply /work/patches/azahar/azahar-patch-000-gammaos-azahar-nano.patch
