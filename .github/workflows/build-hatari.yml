@@ -52,34 +52,44 @@ jobs:
       - name: Build arm64
         run: |
           mkdir -p output/cores64
-          docker run --rm -v ${{ github.workspace }}/output:/output cores-arm64 \
+          docker run --rm -v ${{ github.workspace }}:/work:ro -v ${{ github.workspace }}/output:/output cores-arm64 \
             bash -c '
               set -e
               ./libretro-fetch.sh hatari
-              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
-              if [ -n "$REF" ]; then
-                git -C libretro-hatari fetch origin "$REF"
-                git -C libretro-hatari checkout --detach FETCH_HEAD
+              if [ "${{ inputs.use_latest }}" = "true" ]; then
                 git -C libretro-hatari submodule update --init --recursive
+                bash /work/scripts/build-hatari-latest.sh arm64 /libretro-super/libretro-hatari /output/cores64
+              else
+                REF="${{ inputs.core_ref }}"
+                if [ -n "$REF" ]; then
+                  git -C libretro-hatari fetch origin "$REF"
+                  git -C libretro-hatari checkout --detach FETCH_HEAD
+                  git -C libretro-hatari submodule update --init --recursive
+                fi
+                ./libretro-build.sh hatari
+                cp dist/unix/hatari_libretro.so /output/cores64/
               fi
-              ./libretro-build.sh hatari
-              cp dist/unix/hatari_libretro.so /output/cores64/
             '
       - name: Build armhf
         run: |
           mkdir -p output/cores
-          docker run --rm -v ${{ github.workspace }}/output:/output cores-armhf \
+          docker run --rm -v ${{ github.workspace }}:/work:ro -v ${{ github.workspace }}/output:/output cores-armhf \
             bash -c '
               set -e
               ./libretro-fetch.sh hatari
-              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
-              if [ -n "$REF" ]; then
-                git -C libretro-hatari fetch origin "$REF"
-                git -C libretro-hatari checkout --detach FETCH_HEAD
+              if [ "${{ inputs.use_latest }}" = "true" ]; then
                 git -C libretro-hatari submodule update --init --recursive
+                bash /work/scripts/build-hatari-latest.sh armhf /libretro-super/libretro-hatari /output/cores
+              else
+                REF="${{ inputs.core_ref }}"
+                if [ -n "$REF" ]; then
+                  git -C libretro-hatari fetch origin "$REF"
+                  git -C libretro-hatari checkout --detach FETCH_HEAD
+                  git -C libretro-hatari submodule update --init --recursive
+                fi
+                ./libretro-build.sh hatari
+                cp dist/unix/hatari_libretro.so /output/cores/
               fi
-              ./libretro-build.sh hatari
-              cp dist/unix/hatari_libretro.so /output/cores/
             '
       - name: Grab info file
         run: |
