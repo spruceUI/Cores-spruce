@@ -71,13 +71,27 @@ jobs:
           mkdir -p output/cores
           docker run --rm -v ${{ github.workspace }}/output:/output cores-armhf \
             bash -c '
+              set -e
               ./libretro-fetch.sh uae4arm
               REF="${{ inputs.core_ref }}"
               if [ -n "$REF" ]; then
-                cd libretro-uae4arm && git fetch origin && git checkout "$REF" && cd ..
+                git -C libretro-uae4arm fetch origin "$REF"
+                git -C libretro-uae4arm checkout --detach FETCH_HEAD
+                git -C libretro-uae4arm submodule update --init --recursive
               fi
-              ./libretro-build.sh uae4arm
-              cp dist/unix/uae4arm_libretro.so /output/cores/
+              dpkg --add-architecture armhf
+              printf "%s\n" \
+                "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports noble main universe" \
+                "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports noble-updates main universe" \
+                "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports noble-security main universe" \
+                > /etc/apt/sources.list.d/armhf.list
+              apt-get update
+              apt-get install -y --no-install-recommends libflac-dev:armhf libmpg123-dev:armhf
+              mk=Makefile.libretro; [ -f libretro-uae4arm/$mk ] || mk=Makefile
+              make -C libretro-uae4arm -f "$mk" platform=unix -j"$(nproc)" \
+                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" \
+                LDFLAGS="-L/usr/lib/arm-linux-gnueabihf -lz -lpthread -lFLAC -lmpg123 -ldl -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
+              cp libretro-uae4arm/uae4arm_libretro.so /output/cores/
             '
       - name: Grab info file
         run: |
