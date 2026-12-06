@@ -5,6 +5,7 @@ name: Build azahar
 
 on:
   workflow_dispatch:
+    inputs:
       pr_to_spruce:
         description: 'Open a PR with changed components in spruceOS'
         type: boolean
@@ -112,4 +113,7 @@ jobs:
         if: success() && inputs.pr_to_spruce
         env:
           SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
-        run: bash scripts/pr-to-spruce.sh output
+          CORE_NAME: 'azahar'
+          CORE_REF: 219d743a1e698101fe1ab8bef43e6563126c3c27
+          USE_LATEST: ${{ inputs.use_latest }}
+        run: bash scripts/pr-to-spruce.sh pkg

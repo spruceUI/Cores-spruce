@@ -5,6 +5,7 @@ name: Build yabasanshiro
 
 on:
   workflow_dispatch:
+    inputs:
       pr_to_spruce:
         description: 'Open a PR with changed components in spruceOS'
         type: boolean
@@ -111,4 +112,7 @@ jobs:
         if: success() && inputs.pr_to_spruce
         env:
           SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
-        run: bash scripts/pr-to-spruce.sh output
+          CORE_NAME: 'yabasanshiro'
+          CORE_REF: f448097b69a6037246a08e9dc09eabaa420d7893
+          USE_LATEST: ${{ inputs.use_latest }}
+        run: bash scripts/pr-to-spruce.sh pkg

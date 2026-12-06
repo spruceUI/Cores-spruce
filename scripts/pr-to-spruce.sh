@@ -12,6 +12,14 @@ if [[ ${#source_dirs[@]} -eq 0 ]]; then
   exit 1
 fi
 
+core_name=${CORE_NAME#Build }
+if [[ "${USE_LATEST:-false}" == "true" || -z "${CORE_REF:-}" ]]; then
+  source_revision=latest
+else
+  source_revision=$CORE_REF
+fi
+pr_title="Update $core_name to $source_revision"
+
 git clone --depth 1 --branch Development https://github.com/spruceUI/spruceOS.git spruceOS
 cd spruceOS
 for directory in cores cores64 info; do
@@ -65,5 +73,5 @@ gh pr create \
   --repo spruceUI/spruceOS \
   --base Development \
   --head "$branch" \
-  --title "Update libretro core build components" \
+  --title "$pr_title" \
   --body "Updates core libraries and metadata from [${GITHUB_REPOSITORY}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}) build run ${GITHUB_RUN_ID}."

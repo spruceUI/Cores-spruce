@@ -111,4 +111,7 @@ jobs:
         if: success() && inputs.pr_to_spruce
         env:
           SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+          CORE_NAME: 'swanstation'
+          CORE_REF: ${{ inputs.core_ref }}
+          USE_LATEST: ${{ inputs.use_latest }}
         run: bash scripts/pr-to-spruce.sh output
