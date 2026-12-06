@@ -1,0 +1,217 @@
+# Source-selection manifest for the individual build workflows.
+# Entries describe the default when use_latest is false and core_ref is left at its default.
+# Build All with use_latest=true switches pinned sources to upstream tips where supported.
+# Individual core_ref inputs can select a different revision when use_latest is false.
+
+pinned_commits_and_specific_recipes:
+  pinned_core_refs:
+    - workflow: .github/workflows/build-easyrpg.yml
+      core_ref: 0582a5eb8a442824c8aad0495443824b3c8afb08
+    - workflow: .github/workflows/build-fbneo.yml
+      core_ref: 1f769447fe0ffee8a983ba7878f036ed6d8a2c06
+    - workflow: .github/workflows/build-ffmpeg.yml
+      core_ref: 4920879d2f09a78cdf855403c349457cee1c31da
+    - workflow: .github/workflows/build-flycast.yml
+      core_ref: 392a429e8b040b3e5bf6696cb4f984274fc44123
+    - workflow: .github/workflows/build-hatari.yml
+      core_ref: c605d3aa342f2ad8f915f94bf03bae018e1be7b7
+    - workflow: .github/workflows/build-mednafen_pcfx.yml
+      core_ref: 650c30ea2203636a1716675854d11c608ed6eacc
+    - workflow: .github/workflows/build-mgba.yml
+      core_ref: 6dce57eef127dc4cc292644f38196e0e7c58590c
+    - workflow: .github/workflows/build-mupen64plus_next.yml
+      core_ref: 98c1b0d877542b01314b3b04272282ba223b65b3
+    - workflow: .github/workflows/build-parallel_n64.yml
+      core_ref: 00c6c9df91d2c2daaae615cefad7911be556fbfa
+    - workflow: .github/workflows/build-picodrive.yml
+      core_ref: f0d4a0118a9733a1f10bce5a4ac772c474f9300d
+    - workflow: .github/workflows/build-squirreljme.yml
+      core_ref: c8de2e47c2994f1c36215dd29d44fecf086f25ca
+    - workflow: .github/workflows/build-uae4arm-lakka.yml
+      core_ref: dafd48fad7510ebc2f90ebdee8331bbdcf65fd49
+    - workflow: .github/workflows/build-vecx.yml
+      core_ref: 8f671cc9d737f2890c3ce19e177e2984dcae121f
+  specific_recipes:
+    - workflow: .github/workflows/build-advmame.yml
+      manifest: scripts/standalone/advmame.json
+      recipes:
+        - advmame-arm64-20260328
+    - workflow: .github/workflows/build-azahar.yml
+      manifest: scripts/standalone/azahar.json
+      recipes:
+        - azahar-libretro
+    - workflow: .github/workflows/build-bigpemu.yml
+      manifest: scripts/standalone/bigpemu.json
+      recipes:
+        - bigpemu
+    - workflow: .github/workflows/build-flycast.yml
+      manifest: scripts/standalone/flycast.json
+      recipes:
+        - flycast-libretro-t3
+    - workflow: .github/workflows/build-flycast-standalone.yml
+      manifest: scripts/standalone/flycast-standalone.json
+      recipes:
+        - flycast-standalone-t3-lto
+    - workflow: .github/workflows/build-gametank-standalone.yml
+      manifest: scripts/standalone/gametank-standalone.json
+      recipes:
+        - gametank-arm64
+        - gametank-a30
+    - workflow: .github/workflows/build-gvu.yml
+      manifest: scripts/standalone/gvu.json
+      recipes:
+        - gvu-arm64
+        - gvu-a30
+    - workflow: .github/workflows/build-moonlight.yml
+      manifest: scripts/standalone/moonlight.json
+      recipes:
+        - moonlight
+    - workflow: .github/workflows/build-mupen64plus-standalone.yml
+      manifest: scripts/standalone/mupen64plus-standalone.json
+      recipes:
+        - mupen64plus-arm64-20260404
+        - mupen64plus-arm64
+        - mupen64plus-arm64-gliden64-ovl
+        - mupen64plus-a30
+    - workflow: .github/workflows/build-openbor.yml
+      manifest: scripts/standalone/openbor.json
+      recipes:
+        - openbor-fflns-arm64-20260512
+        - openbor-lns-a30
+        - openbor-new
+    - workflow: .github/workflows/build-ppsspp.yml
+      manifest: scripts/standalone/ppsspp.json
+      recipes:
+        - ppsspp-h700
+        - ppsspp-a30
+        - ppsspp-flip
+        - ppsspp-darkmoss3566
+        - ppsspp-darkmoss3326
+        - ppsspp-trimui
+        - ppsspp-smartpros
+    - workflow: .github/workflows/build-scummvm.yml
+      manifest: scripts/standalone/scummvm.json
+      recipes:
+        - scummvm-arm64
+        - scummvm-a30
+        - scummvm-mini
+    - workflow: .github/workflows/build-uae4arm-lakka.yml
+      manifest: scripts/standalone/uae4arm.json
+      recipes:
+        - uae4arm-lakka-rpi3-composite-20240502
+    - workflow: .github/workflows/build-vtree.yml
+      manifest: scripts/standalone/vtree.json
+      recipes:
+        - vtree-arm64
+        - vtree-a30
+        - vtree-mini
+    - workflow: .github/workflows/build-yabasanshiro-standalone.yml
+      manifest: scripts/standalone/yabasanshiro-standalone.json
+      recipes:
+        - yabasanshiro-arm64-pgo
+    - workflow: .github/workflows/build-yabasanshiro.yml
+      manifest: scripts/standalone/yabasanshiro.json
+      recipes:
+        - yabasanshiro-libretro
+always_latest:
+  workflows:
+    - .github/workflows/build-2048.yml
+    - .github/workflows/build-81.yml
+    - .github/workflows/build-a5200.yml
+    - .github/workflows/build-ardens.yml
+    - .github/workflows/build-arduous.yml
+    - .github/workflows/build-atari800.yml
+    - .github/workflows/build-bk.yml
+    - .github/workflows/build-bluemsx.yml
+    - .github/workflows/build-cap32.yml
+    - .github/workflows/build-chailove.yml
+    - .github/workflows/build-chimerasnes.yml
+    - .github/workflows/build-crocods.yml
+    - .github/workflows/build-daphne.yml
+    - .github/workflows/build-dosbox_pure.yml
+    - .github/workflows/build-ecwolf.yml
+    - .github/workflows/build-fbalpha2012.yml
+    - .github/workflows/build-fceumm.yml
+    - .github/workflows/build-fmsx.yml
+    - .github/workflows/build-freechaf.yml
+    - .github/workflows/build-freeintv.yml
+    - .github/workflows/build-frodo.yml
+    - .github/workflows/build-fuse.yml
+    - .github/workflows/build-gambatte.yml
+    - .github/workflows/build-gearcoleco.yml
+    - .github/workflows/build-gearsystem.yml
+    - .github/workflows/build-genesis_plus_gx.yml
+    - .github/workflows/build-genesis_plus_gx_wide.yml
+    - .github/workflows/build-gme.yml
+    - .github/workflows/build-gpsp.yml
+    - .github/workflows/build-gw.yml
+    - .github/workflows/build-handy.yml
+    - .github/workflows/build-lowresnx.yml
+    - .github/workflows/build-lutro.yml
+    - .github/workflows/build-mame2003_plus.yml
+    - .github/workflows/build-mednafen_lynx.yml
+    - .github/workflows/build-mednafen_ngp.yml
+    - .github/workflows/build-mednafen_pce_fast.yml
+    - .github/workflows/build-mednafen_supafaust.yml
+    - .github/workflows/build-mednafen_supergrafx.yml
+    - .github/workflows/build-mednafen_vb.yml
+    - .github/workflows/build-mednafen_wswan.yml
+    - .github/workflows/build-mu.yml
+    - .github/workflows/build-neocd.yml
+    - .github/workflows/build-nestopia.yml
+    - .github/workflows/build-np2kai.yml
+    - .github/workflows/build-numero.yml
+    - .github/workflows/build-o2em.yml
+    - .github/workflows/build-opera.yml
+    - .github/workflows/build-pcsx_rearmed.yml
+    - .github/workflows/build-pokedaisy.yml
+    - .github/workflows/build-pokemini.yml
+    - .github/workflows/build-potator.yml
+    - .github/workflows/build-prboom.yml
+    - .github/workflows/build-prosystem.yml
+    - .github/workflows/build-puae2021.yml
+    - .github/workflows/build-puzzlescript.yml
+    - .github/workflows/build-px68k.yml
+    - .github/workflows/build-quasi88.yml
+    - .github/workflows/build-quicknes.yml
+    - .github/workflows/build-race.yml
+    - .github/workflows/build-reminiscence.yml
+    - .github/workflows/build-retro8.yml
+    - .github/workflows/build-snes9x.yml
+    - .github/workflows/build-snes9x2005_plus.yml
+    - .github/workflows/build-snes9x2010.yml
+    - .github/workflows/build-stella2014.yml
+    - .github/workflows/build-stella2023.yml
+    - .github/workflows/build-swanstation.yml
+    - .github/workflows/build-theodore.yml
+    - .github/workflows/build-tic80.yml
+    - .github/workflows/build-tyrquake.yml
+    - .github/workflows/build-uae4arm.yml
+    - .github/workflows/build-uw8.yml
+    - .github/workflows/build-uzem.yml
+    - .github/workflows/build-vemulator.yml
+    - .github/workflows/build-vice_x64.yml
+    - .github/workflows/build-vice_xvic.yml
+    - .github/workflows/build-virtualjaguar.yml
+    - .github/workflows/build-x1.yml
+    - .github/workflows/build-arqgba.yml
+    - .github/workflows/build-arqn64.yml
+    - .github/workflows/build-arqnes.yml
+    - .github/workflows/build-arqnes_arcade.yml
+    - .github/workflows/build-arqsnes.yml
+    - .github/workflows/build-arqpsx.yml
+    - .github/workflows/build-arqsat.yml
+    - .github/workflows/build-arqatr.yml
+    - .github/workflows/build-arqgen.yml
+    - .github/workflows/build-dsperate.yml
+    - .github/workflows/build-fake08.yml
+    - .github/workflows/build-freej2me_plus.yml
+    - .github/workflows/build-gloopy.yml
+    - .github/workflows/build-gamate.yml
+    - .github/workflows/build-gametank.yml
+    - .github/workflows/build-km_duckswanstation_xtreme_amped.yml
+    - .github/workflows/build-km_parallel_n64_xtreme_amped_turbo.yml
+    - .github/workflows/build-km_vjag_xtreme_amped.yml
+    - .github/workflows/build-lcd.yml
+    - .github/workflows/build-superwhizkid.yml
+    - .github/workflows/build-yabadabadoo.yml

@@ -17,6 +17,7 @@ Build bot for libretro cores targeting spruceOS handheld devices. Builds 32-bit 
 - Output: one zip per core containing `cores/` (armhf), `cores64/` (arm64), and a `.info` metadata file
 - Built cores are uploaded to the `beta-{branch}` release
 - Some workflows default `core_ref` to a tested commit, built with its flags and patches (`patches/<core>/`); a blank `core_ref` builds upstream's latest
+- [BUILD-MANIFEST.yml](BUILD-MANIFEST.yml) lists pinned commit and fixed-recipe workflows alongside workflows that default to upstream latest
 
 ## Usage
 
