@@ -9,12 +9,12 @@ on:
       pr_to_spruce:
         description: 'Open a PR with changed components in spruceOS'
         type: boolean
-        default: true
+        default: false
   workflow_call:
     inputs:
       pr_to_spruce:
         type: boolean
-        default: true
+        default: false
       use_latest:
         type: boolean
         default: false
