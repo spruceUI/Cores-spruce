@@ -20,6 +20,30 @@ else
 fi
 pr_title="Update $core_name to $source_revision"
 
+core_version=""
+for source_dir in "${source_dirs[@]}"; do
+  [[ -d "$GITHUB_WORKSPACE/$source_dir" ]] || continue
+  while IFS= read -r -d '' info_file; do
+    core_version=$(awk -F= '
+      /^[[:space:]]*display_version[[:space:]]*=/ { display = $2 }
+      /^[[:space:]]*version[[:space:]]*=/ && !fallback { fallback = $2 }
+      END {
+        gsub(/^[ \t"]+|[ \t"]+$/, "", display)
+        gsub(/^[ \t"]+|[ \t"]+$/, "", fallback)
+        if (display && display != "Git") print display
+        else if (fallback && fallback != "Git") print fallback
+      }
+    ' "$info_file")
+    if [[ -n "$core_version" && "$core_version" != "Git" ]]; then
+      break 2
+    fi
+    core_version=""
+  done < <(find "$GITHUB_WORKSPACE/$source_dir" -type f -path '*/info/*.info' -print0 | sort -z)
+done
+if [[ -n "$core_version" ]]; then
+  pr_title+=" ($core_version)"
+fi
+
 git clone --depth 1 --branch Development https://github.com/spruceUI/spruceOS.git spruceOS
 cd spruceOS
 for directory in cores cores64 info; do
@@ -65,7 +89,7 @@ fi
 
 branch="cores-spruce/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 git checkout -b "$branch"
-git commit -m "Update libretro core build components"
+git commit -m "$pr_title"
 export GH_TOKEN="$SPRUCEOS_TOKEN"
 gh auth setup-git --hostname github.com
 git push origin "$branch"
