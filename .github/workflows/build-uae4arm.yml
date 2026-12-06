@@ -60,7 +60,7 @@ jobs:
                 git -C libretro-uae4arm submodule update --init --recursive
               fi
               make -C libretro-uae4arm -f Makefile.libretro platform=unix_aarch64 -j"$(nproc)" \
-                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++"
+                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" CAPS=
               cp libretro-uae4arm/uae4arm_libretro.so /output/cores64/
             '
       - name: Build armhf
