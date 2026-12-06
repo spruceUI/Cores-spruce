@@ -15,6 +15,11 @@ export WRAP_SYSROOT=/opt/tsps-sdk/aarch64-buildroot-linux-gnu/sysroot
 export WRAP_LOG=/output/calls.log
 git clone --filter=blob:none --no-checkout https://github.com/flyinghead/flycast.git /build/flycast
 checkout_source /build/flycast 392a429e8b040b3e5bf6696cb4f984274fc44123 712e00d5a9c99abc949bcce2bf02800492de869d
+if [[ "${USE_LATEST:-false}" == "true" ]]; then
+  # Flycast's latest metadata still points this submodule at the removed master branch.
+  # Track its current upstream branch for latest builds; pinned builds use the gitlink below.
+  git -C /build/flycast config submodule.core/deps/DreamPicoPort-API.branch main
+fi
 update_submodules /build/flycast --depth 1 -q
 git -C /build/flycast rev-parse HEAD > /output/source-commit.txt
 cd /build/flycast
