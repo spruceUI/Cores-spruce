@@ -1,0 +1,59 @@
+diff --git a/src/caps/caps_win32.cpp b/src/caps/caps_win32.cpp
+index 7c09b02..9e9581a 100644
+--- a/src/caps/caps_win32.cpp
++++ b/src/caps/caps_win32.cpp
+@@ -61,6 +61,24 @@ static CAPSSETREVOLUTION pCAPSSetRevolution;
+ typedef SDWORD (CAPSCALL * CAPSGETIMAGETYPEMEMORY)(PUBYTE buffer, UDWORD length);
+ static CAPSGETIMAGETYPEMEMORY pCAPSGetImageTypeMemory;
+ 
++#ifdef UAE4ARM_STATIC_CAPSIMG
++extern "C" {
++SDWORD CAPSInit(void);
++SDWORD CAPSAddImage(void);
++SDWORD CAPSLockImageMemory(SDWORD, PUBYTE, UDWORD, UDWORD);
++SDWORD CAPSUnlockImage(SDWORD);
++SDWORD CAPSLoadImage(SDWORD, UDWORD);
++SDWORD CAPSGetImageInfo(PCAPSIMAGEINFO, SDWORD);
++SDWORD CAPSLockTrack(PVOID, SDWORD, UDWORD, UDWORD, UDWORD);
++SDWORD CAPSUnlockTrack(SDWORD, UDWORD, UDWORD);
++SDWORD CAPSUnlockAllTracks(SDWORD);
++SDWORD CAPSGetVersionInfo(PVOID, UDWORD);
++SDWORD CAPSGetInfo(PVOID, SDWORD, UDWORD, UDWORD, UDWORD, UDWORD);
++SDWORD CAPSSetRevolution(SDWORD, UDWORD);
++SDWORD CAPSGetImageTypeMemory(PUBYTE, UDWORD);
++}
++#endif
++
+ int caps_init (void)
+ {
+ 	static int init, noticed;
+@@ -68,6 +86,21 @@ int caps_init (void)
+ 
+ 	if (init)
+ 		return 1;
++#ifdef UAE4ARM_STATIC_CAPSIMG
++	pCAPSInit = CAPSInit;
++	pCAPSAddImage = CAPSAddImage;
++	pCAPSLockImageMemory = CAPSLockImageMemory;
++	pCAPSUnlockImage = CAPSUnlockImage;
++	pCAPSLoadImage = CAPSLoadImage;
++	pCAPSGetImageInfo = CAPSGetImageInfo;
++	pCAPSLockTrack = (CAPSLOCKTRACK)CAPSLockTrack;
++	pCAPSUnlockTrack = (CAPSUNLOCKTRACK)CAPSUnlockTrack;
++	pCAPSUnlockAllTracks = CAPSUnlockAllTracks;
++	pCAPSGetVersionInfo = (CAPSGETVERSIONINFO)CAPSGetVersionInfo;
++	pCAPSGetInfo = CAPSGetInfo;
++	pCAPSSetRevolution = CAPSSetRevolution;
++	pCAPSGetImageTypeMemory = CAPSGetImageTypeMemory;
++#else
+ #ifdef FSUAE
+ 	UAE_DLHANDLE h = uae_dlopen_plugin(_T("capsimg"));
+ #else
+@@ -116,6 +149,7 @@ int caps_init (void)
+ 	pCAPSGetInfo = (CAPSGETINFO) uae_dlsym(h, "CAPSGetInfo");
+ 	pCAPSSetRevolution = (CAPSSETREVOLUTION) uae_dlsym(h, "CAPSSetRevolution");
+ 	pCAPSGetImageTypeMemory = (CAPSGETIMAGETYPEMEMORY) uae_dlsym(h, "CAPSGetImageTypeMemory");
++#endif
+ 
+ 	init = 1;
+ 	cvi.type = 1;

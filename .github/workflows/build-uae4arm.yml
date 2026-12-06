@@ -49,7 +49,7 @@ jobs:
       - name: Build arm64
         run: |
           mkdir -p output/cores64
-          docker run --rm -v ${{ github.workspace }}/output:/output cores-arm64 \
+          docker run --rm -v "${{ github.workspace }}:/work:ro" -v "${{ github.workspace }}/output:/output" cores-arm64 \
             bash -c '
               set -e
               ./libretro-fetch.sh uae4arm
@@ -60,16 +60,21 @@ jobs:
                 git -C libretro-uae4arm submodule update --init --recursive
               fi
               apt-get update
-              apt-get install -y --no-install-recommends libflac-dev:arm64 libmpg123-dev:arm64
-              make -C libretro-uae4arm -f Makefile.libretro platform=unix_aarch64 -j"$(nproc)" \
-                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" CAPS="" \
-                LDFLAGS="-lz -lpthread -lFLAC -lmpg123 -ldl -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
+              apt-get install -y --no-install-recommends autoconf libogg-dev:arm64 libflac-dev:arm64 libmpg123-dev:arm64
+              git -C libretro-uae4arm apply /work/patches/uae4arm/static-capsimg.patch
+              make -C libretro-uae4arm -f Makefile.libretro platform=unix_aarch64 capsimg.so \
+                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++"
+              find libretro-uae4arm/capsimg -type f -name "*.o" -print0 | \
+                xargs -0 ar rcs libretro-uae4arm/capsimg/CAPSImg/libcapsimage.a
+              MORE_CFLAGS="-DUAE4ARM_STATIC_CAPSIMG" make -C libretro-uae4arm -f Makefile.libretro platform=unix_aarch64 -j"$(nproc)" \
+                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" \
+                LDFLAGS="-Wl,-Bstatic -L/usr/lib/aarch64-linux-gnu -lFLAC -lmpg123 -logg -Wl,--whole-archive -Lcapsimg/CAPSImg -lcapsimage -Wl,--no-whole-archive -Wl,-Bdynamic -lm -lz -lpthread -ldl -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
               cp libretro-uae4arm/uae4arm_libretro.so /output/cores64/
             '
       - name: Build armhf
         run: |
           mkdir -p output/cores
-          docker run --rm -v ${{ github.workspace }}/output:/output cores-armhf \
+          docker run --rm -v "${{ github.workspace }}:/work:ro" -v "${{ github.workspace }}/output:/output" cores-armhf \
             bash -c '
               set -e
               ./libretro-fetch.sh uae4arm
@@ -86,11 +91,16 @@ jobs:
                 "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports noble-security main universe" \
                 > /etc/apt/sources.list.d/armhf.list
               apt-get update
-              apt-get install -y --no-install-recommends libflac-dev:armhf libmpg123-dev:armhf
+              apt-get install -y --no-install-recommends autoconf libogg-dev:armhf libflac-dev:armhf libmpg123-dev:armhf
               mk=Makefile.libretro; [ -f libretro-uae4arm/$mk ] || mk=Makefile
-              make -C libretro-uae4arm -f "$mk" platform=unix -j"$(nproc)" \
+              git -C libretro-uae4arm apply /work/patches/uae4arm/static-capsimg.patch
+              make -C libretro-uae4arm -f "$mk" platform=unix capsimg.so \
+                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++"
+              find libretro-uae4arm/capsimg -type f -name "*.o" -print0 | \
+                xargs -0 ar rcs libretro-uae4arm/capsimg/CAPSImg/libcapsimage.a
+              MORE_CFLAGS="-DUAE4ARM_STATIC_CAPSIMG" make -C libretro-uae4arm -f "$mk" platform=unix -j"$(nproc)" \
                 CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" \
-                LDFLAGS="-L/usr/lib/arm-linux-gnueabihf -lz -lpthread -lFLAC -lmpg123 -ldl -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
+                LDFLAGS="-Wl,-Bstatic -L/usr/lib/arm-linux-gnueabihf -lFLAC -lmpg123 -logg -Wl,--whole-archive -Lcapsimg/CAPSImg -lcapsimage -Wl,--no-whole-archive -Wl,-Bdynamic -lm -lz -lpthread -ldl -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
               cp libretro-uae4arm/uae4arm_libretro.so /output/cores/
             '
       - name: Grab info file

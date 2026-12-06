@@ -20,8 +20,10 @@ RUN dpkg --add-architecture armhf && \
     wget \
     zip \
     cmake \
+    libogg-dev:armhf \
     libflac-dev:armhf \
     libmpg123-dev:armhf \
+    autoconf \
     && rm -rf /var/lib/apt/lists/*
 
 # Install A30 buildroot toolchain (downloaded from toolchains release at build time)
