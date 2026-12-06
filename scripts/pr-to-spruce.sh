@@ -87,7 +87,8 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-branch="cores-spruce/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+core_slug=$(printf '%s' "$core_name" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._-]+/-/g; s/^-+//; s/-+$//')
+branch="cores-spruce/${GITHUB_RUN_ID}-${core_slug}-${GITHUB_RUN_ATTEMPT}"
 git checkout -b "$branch"
 git commit -m "$pr_title"
 export GH_TOKEN="$SPRUCEOS_TOKEN"
