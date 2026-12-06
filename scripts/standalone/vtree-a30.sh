@@ -2,6 +2,7 @@
 # vtree-a30: standalone recipe vtree-a30,
 # with patches at /work/patches/. Runs in cores-standalone-armhf:v1 (archive cores-standalone-armhf-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1776744729
@@ -16,15 +17,12 @@ export PKG_CONFIG_PATH=/opt/a30/arm-a30-linux-gnueabihf/sysroot/usr/lib/pkgconfi
 export PKG_CONFIG_LIBDIR=/opt/a30/arm-a30-linux-gnueabihf/sysroot/usr/lib/pkgconfig
 export PKG_CONFIG_SYSROOT_DIR=/opt/a30/arm-a30-linux-gnueabihf/sysroot
 git clone --filter=blob:none --no-checkout https://github.com/MustardOS/vtree.git /build/vtree
-git -C /build/vtree checkout -q 560205b6198ac9e0e28975d42fcaee4c28989015
-test "$(git -C /build/vtree rev-parse 'HEAD^{tree}')" = 8c9a367d5c97f4011f81807b5c3f36a011cb9276
+checkout_source /build/vtree 560205b6198ac9e0e28975d42fcaee4c28989015 8c9a367d5c97f4011f81807b5c3f36a011cb9276
 git -C /build/vtree rev-parse HEAD > /output/source-commit.txt
 git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL_ttf.git /build/SDL_ttf
-git -C /build/SDL_ttf checkout -q 4a318f8dfaa1bb6f10e0c5e54052e25d3c7f3440
-test "$(git -C /build/SDL_ttf rev-parse 'HEAD^{tree}')" = 6c0753a1d7b377fe988f018c2e0ca9186d341133
+checkout_source /build/SDL_ttf 4a318f8dfaa1bb6f10e0c5e54052e25d3c7f3440 6c0753a1d7b377fe988f018c2e0ca9186d341133
 git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL_image.git /build/SDL_image
-git -C /build/SDL_image checkout -q abcf63aa71b4e3ac32120fa9870a6500ddcdcc89
-test "$(git -C /build/SDL_image rev-parse 'HEAD^{tree}')" = bfc0eb8d1a8d8e5f1b4aa1e4c494655972b3a045
+checkout_source /build/SDL_image abcf63aa71b4e3ac32120fa9870a6500ddcdcc89 bfc0eb8d1a8d8e5f1b4aa1e4c494655972b3a045
 git -C /build/vtree apply --check /work/patches/vtree/0001-nintendo-button-labels.patch
 git -C /build/vtree apply /work/patches/vtree/0001-nintendo-button-labels.patch
 cd /build/vtree

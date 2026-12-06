@@ -2,6 +2,7 @@
 # scummvm-arm64: standalone recipe scummvm-arm64,
 # with patches at /work/patches/. Runs in cores-standalone-scummvm:v1 (archive cores-standalone-scummvm-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1774942450
@@ -9,12 +10,10 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-linux-gnu SOURCE=/build/scummvm BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/scummvm/scummvm.git /build/scummvm
-git -C /build/scummvm checkout -q d21ef2e4cb9a9c979b111375624bdf5b66d91bfa
-test "$(git -C /build/scummvm rev-parse 'HEAD^{tree}')" = 96e7c23fab015c2a06189052778841fd2a25ec27
+checkout_source /build/scummvm d21ef2e4cb9a9c979b111375624bdf5b66d91bfa 96e7c23fab015c2a06189052778841fd2a25ec27
 git -C /build/scummvm rev-parse HEAD > /output/source-commit.txt
 git clone --filter=blob:none --no-checkout https://github.com/FluidSynth/fluidsynth.git /tmp/fluidsynth
-git -C /tmp/fluidsynth checkout -q 5ecdc4568e45123216c6888892caad07918ef127
-test "$(git -C /tmp/fluidsynth rev-parse 'HEAD^{tree}')" = 6c38f489f295f56db87617b10481bea966683bd0
+checkout_source /tmp/fluidsynth 5ecdc4568e45123216c6888892caad07918ef127 6c38f489f295f56db87617b10481bea966683bd0
 mkdir -p "$(dirname /tmp/release-2.26.2.tar.gz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.26.2.tar.gz /tmp/release-2.26.2.tar.gz
 echo '80c4e6fb32ed753272e2341b4b902eba305048e628556262f1e14dc6e514751c  /tmp/release-2.26.2.tar.gz' | sha256sum -c -

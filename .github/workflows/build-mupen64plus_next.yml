@@ -8,6 +8,9 @@ on:
         default: '98c1b0d877542b01314b3b04272282ba223b65b3'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '98c1b0d877542b01314b3b04272282ba223b65b3'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh mupen64plus_next
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-mupen64plus_next fetch origin "$REF"
                 git -C libretro-mupen64plus_next checkout --detach FETCH_HEAD

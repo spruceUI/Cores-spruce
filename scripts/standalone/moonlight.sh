@@ -2,6 +2,7 @@
 # moonlight: standalone recipe moonlight,
 # with patches at /work/patches/. Runs in cores-standalone-moonlight:v1 (archive cores-standalone-moonlight-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1775779635
@@ -15,9 +16,8 @@ export OPTFLAGS='-O3 -ffunction-sections -fdata-sections -flto=auto'
 export LDFLAGS='-Wl,--gc-sections -flto=auto'
 export SKIP_LIBS='linux-vdso|ld-linux|libc\.so|libm\.so|libdl\.so|libpthread\.so|librt\.so|libgcc_s|libstdc\+\+|libSDL2|libasound|libudev|libdrm|libwayland|libEGL|libGLES|libMali|libz\.so'
 git clone --filter=blob:none --no-checkout https://github.com/moonlight-stream/moonlight-embedded.git /build/moonlight
-git -C /build/moonlight checkout -q 274d3db34da764344a7a402ee74e6080350ac0cd
-test "$(git -C /build/moonlight rev-parse 'HEAD^{tree}')" = 26b685f56faaf8998756c020b50822907441b572
-git -C /build/moonlight submodule update --init --recursive --depth 1 -q
+checkout_source /build/moonlight 274d3db34da764344a7a402ee74e6080350ac0cd 26b685f56faaf8998756c020b50822907441b572
+update_submodules /build/moonlight --depth 1 -q
 git -C /build/moonlight rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /build/openssl-3.3.1.tar.gz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/openssl/openssl/releases/download/openssl-3.3.1/openssl-3.3.1.tar.gz /build/openssl-3.3.1.tar.gz

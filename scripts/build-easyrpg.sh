@@ -5,6 +5,7 @@
 set -euo pipefail
 ARCH=${1:?usage: build-easyrpg.sh arm64|armhf <ref> <output dir>}
 REF=${2-}
+[ "${USE_LATEST:-false}" != true ] || REF=
 OUT=${3:?usage: build-easyrpg.sh arm64|armhf <ref> <output dir>}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 INPUTS=https://github.com/spruceUI/Cores-spruce/releases/download/toolchains
@@ -100,7 +101,11 @@ mkdir icu-target && (cd icu-target && ../icu/source/configure --host="$HOST" --p
 git init -q player && git -C player remote add origin https://github.com/EasyRPG/Player.git
 if [ -n "$REF" ]; then git -C player fetch -q --depth 1 origin "$REF"; else git -C player fetch -q --depth 1 origin HEAD; fi
 git -C player checkout -q --detach FETCH_HEAD
-git -C player submodule update -q --init --recursive
+if [ "${USE_LATEST:-false}" = true ]; then
+  git -C player submodule update -q --remote --init --recursive
+else
+  git -C player submodule update -q --init --recursive
+fi
 git -C player apply --reverse --check "$HERE/patches/easyrpg/liblcf-pinned-clone.patch" 2>/dev/null ||
   git -C player apply "$HERE/patches/easyrpg/liblcf-pinned-clone.patch"
 EXTRA=(-DCMAKE_PREFIX_PATH="$PREFIX")

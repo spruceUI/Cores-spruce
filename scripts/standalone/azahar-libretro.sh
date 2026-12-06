@@ -2,6 +2,7 @@
 # azahar-libretro: standalone recipe azahar-libretro,
 # with patches at /work/patches/. Runs in cores-standalone-azahar:v1 (archive cores-standalone-azahar-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1793263886
@@ -9,9 +10,8 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-linux-gnu SOURCE=/home/ark/rk3566_core_builds/azahar BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/azahar-emu/azahar.git /home/ark/rk3566_core_builds/azahar
-git -C /home/ark/rk3566_core_builds/azahar checkout -q 219d743a1e698101fe1ab8bef43e6563126c3c27
-test "$(git -C /home/ark/rk3566_core_builds/azahar rev-parse 'HEAD^{tree}')" = a4ed1d9530bee1a98b168d782b3540b2585433ba
-git -C /home/ark/rk3566_core_builds/azahar submodule update --init --recursive --depth 1 -q
+checkout_source /home/ark/rk3566_core_builds/azahar 219d743a1e698101fe1ab8bef43e6563126c3c27 a4ed1d9530bee1a98b168d782b3540b2585433ba
+update_submodules /home/ark/rk3566_core_builds/azahar --depth 1 -q
 git -C /home/ark/rk3566_core_builds/azahar rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /home/ark/rk3566_core_builds/pgo/azahar-nano-merged-20261020.profdata.gz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/christianhaitian/rk3566_core_builds/e76af8133b07c4faf75c203e029a94531fc1420e/pgo/azahar-nano-merged-20261020.profdata.gz /home/ark/rk3566_core_builds/pgo/azahar-nano-merged-20261020.profdata.gz

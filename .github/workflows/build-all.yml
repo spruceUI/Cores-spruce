@@ -2,6 +2,11 @@ name: Build All Cores
 
 on:
   workflow_dispatch:
+    inputs:
+      use_latest:
+        description: 'Use the latest upstream commits instead of pinned commits'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,6 +24,7 @@ jobs:
 
           REPO="${{ github.repository }}"
           REF="${{ github.ref_name }}"
+          USE_LATEST="${{ inputs.use_latest }}"
           echo "BUILD_ALL_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
 
           previous_run() {
@@ -46,9 +52,9 @@ jobs:
           PREVIOUS_2=$(previous_run build-all-2.yml)
           PREVIOUS_3=$(previous_run build-all-3.yml)
 
-          gh workflow run build-all-1.yml --repo "$REPO" --ref "$REF"
-          gh workflow run build-all-2.yml --repo "$REPO" --ref "$REF"
-          gh workflow run build-all-3.yml --repo "$REPO" --ref "$REF"
+          gh workflow run build-all-1.yml --repo "$REPO" --ref "$REF" -f use_latest="$USE_LATEST"
+          gh workflow run build-all-2.yml --repo "$REPO" --ref "$REF" -f use_latest="$USE_LATEST"
+          gh workflow run build-all-3.yml --repo "$REPO" --ref "$REF" -f use_latest="$USE_LATEST"
 
           RUN_1=$(wait_for_new_run build-all-1.yml "$PREVIOUS_1")
           RUN_2=$(wait_for_new_run build-all-2.yml "$PREVIOUS_2")
@@ -86,7 +92,7 @@ jobs:
               *.zip) ;;
               *) continue ;;
             esac
-            [ "$asset_name" != "all-cores.zip" ] || continue
+            [[ "$asset_name" != all-cores-*.zip ]] || continue
             [[ "$created_at" < "$BUILD_ALL_STARTED_AT" ]] && continue
 
             safe_name=$(basename "$asset_name")
@@ -130,7 +136,10 @@ jobs:
             exit 1
           fi
 
-          (cd all-cores && zip -qr ../all-cores.zip cores/ cores64/ info/)
+          MODE=pinned
+          if [ "${{ inputs.use_latest }}" = "true" ]; then MODE=latest; fi
+          ARCHIVE="all-cores-$MODE.zip"
+          (cd all-cores && zip -qr "../$ARCHIVE" cores/ cores64/ info/)
           echo "Packaged $DOWNLOADED newly built core archives:"
-          unzip -l all-cores.zip
-          gh release upload "$TAG" all-cores.zip --clobber --repo "$REPO"
+          unzip -l "$ARCHIVE"
+          gh release upload "$TAG" "$ARCHIVE" --clobber --repo "$REPO"

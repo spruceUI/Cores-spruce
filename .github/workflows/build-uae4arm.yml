@@ -8,6 +8,9 @@ on:
         default: 'dafd48fad7510ebc2f90ebdee8331bbdcf65fd49'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: 'dafd48fad7510ebc2f90ebdee8331bbdcf65fd49'
@@ -45,7 +48,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p output
-          docker run --rm -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
+          docker run --rm -e USE_LATEST="${{ inputs.use_latest }}" -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
             -v "$GITHUB_WORKSPACE:/work:ro" -v "$GITHUB_WORKSPACE/output:/output" "$IMAGE" \
             bash -l "/work/scripts/standalone/$RECIPE.sh"
 
@@ -97,7 +100,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh uae4arm
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-uae4arm fetch origin "$REF"
                 git -C libretro-uae4arm checkout --detach FETCH_HEAD

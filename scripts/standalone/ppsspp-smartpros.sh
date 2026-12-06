@@ -2,6 +2,7 @@
 # ppsspp-smartpros: standalone recipe ppsspp-smartpros,
 # with patches at /work/patches/. Runs in cores-standalone-tsps:v1 (archive cores-standalone-tsps-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1776010015
@@ -9,9 +10,8 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-none-linux-gnu SOURCE=/build/ppsspp BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/hrydgard/ppsspp.git /build/ppsspp
-git -C /build/ppsspp checkout -q d357e6a32934800d3d80b49f910a603e1b069751
-test "$(git -C /build/ppsspp rev-parse 'HEAD^{tree}')" = 398ebc8529b78bb1773dafdca7bb7ab6e97dc5ec
-git -C /build/ppsspp submodule update --init --recursive --depth 1 -q
+checkout_source /build/ppsspp d357e6a32934800d3d80b49f910a603e1b069751 398ebc8529b78bb1773dafdca7bb7ab6e97dc5ec
+update_submodules /build/ppsspp --depth 1 -q
 git -C /build/ppsspp rev-parse HEAD > /output/source-commit.txt
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-1-fullscreen.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/common-1-fullscreen.patch

@@ -5,6 +5,11 @@ name: Build All Standalones
 
 on:
   workflow_dispatch:
+    inputs:
+      use_latest:
+        description: 'Use the latest upstream commits instead of pinned commits'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,36 +17,123 @@ permissions:
 jobs:
   advmame:
     uses: ./.github/workflows/build-advmame.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   bigpemu:
     uses: ./.github/workflows/build-bigpemu.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   flycast-standalone:
     uses: ./.github/workflows/build-flycast-standalone.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   gvu:
     uses: ./.github/workflows/build-gvu.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   gametank-standalone:
     uses: ./.github/workflows/build-gametank-standalone.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   moonlight:
     uses: ./.github/workflows/build-moonlight.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   mupen64plus-standalone:
     uses: ./.github/workflows/build-mupen64plus-standalone.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   openbor:
     uses: ./.github/workflows/build-openbor.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   ppsspp:
     uses: ./.github/workflows/build-ppsspp.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   scummvm:
     uses: ./.github/workflows/build-scummvm.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   vtree:
     uses: ./.github/workflows/build-vtree.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   yabasanshiro-standalone:
     uses: ./.github/workflows/build-yabasanshiro-standalone.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+
+  package-all:
+    if: always()
+    needs:
+      - advmame
+      - bigpemu
+      - flycast-standalone
+      - gvu
+      - gametank-standalone
+      - moonlight
+      - mupen64plus-standalone
+      - openbor
+      - ppsspp
+      - scummvm
+      - vtree
+      - yabasanshiro-standalone
+    runs-on: ubuntu-latest
+    steps:
+      - name: Package newly built standalone archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: beta-${{ github.ref_name }}
+          STARTED_AT: ${{ github.run_started_at }}
+          USE_LATEST: ${{ inputs.use_latest }}
+        run: |
+          set -euo pipefail
+
+          RELEASE_ID=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .id)
+          mkdir -p standalone-zips standalone-extracted all-standalones
+          gh api --paginate "repos/$REPO/releases/$RELEASE_ID/assets?per_page=100" \
+            --jq '.[] | [.id, .name, .created_at] | @tsv' > standalone-assets.tsv
+
+          DOWNLOADED=0
+          while IFS=$'\t' read -r asset_id asset_name created_at; do
+            case "$asset_name" in
+              advmame.zip|bigpemu.zip|flycast-standalone.zip|gvu.zip|gametank-standalone.zip|moonlight.zip|mupen64plus-standalone.zip|openbor.zip|ppsspp.zip|scummvm.zip|vtree.zip|yabasanshiro-standalone.zip) ;;
+              *) continue ;;
+            esac
+            [[ "$created_at" < "$STARTED_AT" ]] && continue
+
+            echo "Adding $asset_name (created $created_at)"
+            gh api -H "Accept: application/octet-stream" \
+              "repos/$REPO/releases/assets/$asset_id" > "standalone-zips/$asset_name"
+            extract_dir="standalone-extracted/$asset_id"
+            mkdir -p "$extract_dir"
+            unzip -oq "standalone-zips/$asset_name" -d "$extract_dir"
+            cp -a "$extract_dir/." all-standalones/
+            DOWNLOADED=$((DOWNLOADED + 1))
+          done < standalone-assets.tsv
+
+          if [ "$DOWNLOADED" -eq 0 ]; then
+            echo "::error::No standalone archives were produced by this Build All run"
+            exit 1
+          fi
+
+          MODE=pinned
+          if [ "$USE_LATEST" = "true" ]; then MODE=latest; fi
+          ARCHIVE="all-standalones-$MODE.zip"
+          (cd all-standalones && zip -qr "../$ARCHIVE" .)
+          echo "Packaged $DOWNLOADED newly built standalone archives:"
+          unzip -l "$ARCHIVE"
+          gh release upload "$TAG" "$ARCHIVE" --clobber --repo "$REPO"

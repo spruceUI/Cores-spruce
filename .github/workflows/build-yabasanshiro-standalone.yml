@@ -6,6 +6,10 @@ name: Build YabaSanshiro standalone
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      use_latest:
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -42,7 +46,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p output
-          docker run --rm -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
+          docker run --rm -e USE_LATEST="${{ inputs.use_latest }}" -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
             -v "$GITHUB_WORKSPACE:/work:ro" -v "$GITHUB_WORKSPACE/output:/output" "$IMAGE" \
             bash -l "/work/scripts/standalone/$RECIPE.sh"
 

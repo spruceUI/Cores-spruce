@@ -8,6 +8,9 @@ on:
         default: '0582a5eb8a442824c8aad0495443824b3c8afb08'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '0582a5eb8a442824c8aad0495443824b3c8afb08'
@@ -50,16 +53,18 @@ jobs:
       - name: Build arm64
         env:
           CORE_REF: ${{ inputs.core_ref }}
+          USE_LATEST: ${{ inputs.use_latest }}
         run: |
           mkdir -p output/cores64
-          docker run --rm -v ${{ github.workspace }}:/work:ro -v ${{ github.workspace }}/output:/output cores-arm64 \
+          docker run --rm -e USE_LATEST="$USE_LATEST" -v ${{ github.workspace }}:/work:ro -v ${{ github.workspace }}/output:/output cores-arm64 \
             bash /work/scripts/build-easyrpg.sh arm64 "$CORE_REF" /output/cores64
       - name: Build armhf
         env:
           CORE_REF: ${{ inputs.core_ref }}
+          USE_LATEST: ${{ inputs.use_latest }}
         run: |
           mkdir -p output/cores
-          docker run --rm -v ${{ github.workspace }}:/work:ro -v ${{ github.workspace }}/output:/output cores-armhf \
+          docker run --rm -e USE_LATEST="$USE_LATEST" -v ${{ github.workspace }}:/work:ro -v ${{ github.workspace }}/output:/output cores-armhf \
             bash /work/scripts/build-easyrpg.sh armhf "$CORE_REF" /output/cores
       - name: Grab info file
         run: |

@@ -2,6 +2,7 @@
 # gametank-a30: standalone recipe gametank-a30,
 # with patches at /work/patches/. Runs in cores-standalone-armhf:v1 (archive cores-standalone-armhf-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1790604756
@@ -13,9 +14,8 @@ export CXX=arm-a30-linux-gnueabihf-g++
 export PKG_CONFIG_LIBDIR=/opt/a30/arm-a30-linux-gnueabihf/sysroot/usr/lib/pkgconfig
 export PKG_CONFIG_SYSROOT_DIR=/opt/a30/arm-a30-linux-gnueabihf/sysroot
 git clone --filter=blob:none --no-checkout https://github.com/clydeshaffer/GameTankEmulator.git /src
-git -C /src checkout -q 9896544460d5bb7dd89c2d2bc0f5c97a6f31d2e0
-test "$(git -C /src rev-parse 'HEAD^{tree}')" = a6136ca7825a87b83583132b9d78964a570bff94
-git -C /src submodule update --init --recursive --depth 1 -q
+checkout_source /src 9896544460d5bb7dd89c2d2bc0f5c97a6f31d2e0 a6136ca7825a87b83583132b9d78964a570bff94
+update_submodules /src --depth 1 -q
 git -C /src rev-parse HEAD > /output/source-commit.txt
 git -C /src apply --check /work/patches/gametank/0001-handheld-menu.patch
 git -C /src apply /work/patches/gametank/0001-handheld-menu.patch

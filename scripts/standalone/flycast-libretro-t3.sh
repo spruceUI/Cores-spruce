@@ -2,6 +2,7 @@
 # flycast-libretro-t3: standalone recipe flycast-libretro-t3,
 # with patches at /work/patches/. Runs in cores-standalone-yabasanshiro-pgo:v2 (archive cores-standalone-yabasanshiro-pgo-v2.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1767792512
@@ -13,9 +14,8 @@ export WRAP_CROSS=/opt/tsps-sdk/opt/ext-toolchain/bin/aarch64-none-linux-gnu-
 export WRAP_SYSROOT=/opt/tsps-sdk/aarch64-buildroot-linux-gnu/sysroot
 export WRAP_LOG=/output/calls.log
 git clone --filter=blob:none --no-checkout https://github.com/flyinghead/flycast.git /build/flycast
-git -C /build/flycast checkout -q 392a429e8b040b3e5bf6696cb4f984274fc44123
-test "$(git -C /build/flycast rev-parse 'HEAD^{tree}')" = 712e00d5a9c99abc949bcce2bf02800492de869d
-git -C /build/flycast submodule update --init --recursive --depth 1 -q
+checkout_source /build/flycast 392a429e8b040b3e5bf6696cb4f984274fc44123 712e00d5a9c99abc949bcce2bf02800492de869d
+update_submodules /build/flycast --depth 1 -q
 git -C /build/flycast rev-parse HEAD > /output/source-commit.txt
 cd /build/flycast
 mkdir -p /tmp/wrap && cat > /tmp/wrap/gcc <<'WRAP'

@@ -2,6 +2,7 @@
 # gvu-a30: standalone recipe gvu-a30,
 # with patches at /work/patches/. Runs in cores-standalone-gvu-a30:v2 (archive cores-standalone-gvu-a30-v2.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1793410942
@@ -12,8 +13,7 @@ export PREFIX=/opt/a30
 export PKG_CONFIG_PATH=/opt/a30/lib/pkgconfig
 export PKG_CONFIG_LIBDIR=/opt/a30/lib/pkgconfig
 git clone --filter=blob:none --no-checkout https://github.com/Sundownersport/GVU.git /src
-git -C /src checkout -q da3e0337ae65b6a12883f36fe7d222de0f4653a8
-test "$(git -C /src rev-parse 'HEAD^{tree}')" = e2571481f81b0e94e1a9a987b65088950a25d1d5
+checkout_source /src da3e0337ae65b6a12883f36fe7d222de0f4653a8 e2571481f81b0e94e1a9a987b65088950a25d1d5
 git -C /src rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /build/SDL2-2.26.5.tar.gz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://libsdl.org/release/SDL2-2.26.5.tar.gz /build/SDL2-2.26.5.tar.gz

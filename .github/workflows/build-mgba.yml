@@ -8,6 +8,9 @@ on:
         default: '6dce57eef127dc4cc292644f38196e0e7c58590c'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '6dce57eef127dc4cc292644f38196e0e7c58590c'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh mgba
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-mgba fetch origin "$REF"
                 git -C libretro-mgba checkout --detach FETCH_HEAD
@@ -69,7 +72,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh mgba
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-mgba fetch origin "$REF"
                 git -C libretro-mgba checkout --detach FETCH_HEAD

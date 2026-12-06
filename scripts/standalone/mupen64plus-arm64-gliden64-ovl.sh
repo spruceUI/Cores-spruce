@@ -2,6 +2,7 @@
 # mupen64plus-arm64-gliden64-ovl: standalone recipe mupen64plus-arm64-gliden64-ovl,
 # with patches at /work/patches/. Runs in cores-standalone-mupen64plus:v1 (archive cores-standalone-mupen64plus-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1789086248
@@ -18,33 +19,24 @@ export OPTFLAGS='-O3 -ffunction-sections -fdata-sections -flto=auto'
 export LDFLAGS='-Wl,--gc-sections -flto=auto'
 export APIDIR=/build/core/src/api
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-core.git /build/core
-git -C /build/core checkout -q cf00a1d1b4138a8e04cde47aabcd00ea9a047f57
-test "$(git -C /build/core rev-parse 'HEAD^{tree}')" = bb085e88da11ba9cb298e0d39ed401a3e74aa7a8
+checkout_source /build/core cf00a1d1b4138a8e04cde47aabcd00ea9a047f57 bb085e88da11ba9cb298e0d39ed401a3e74aa7a8
 git -C /build/core rev-parse HEAD > /output/source-commit.txt
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-ui-console.git /build/ui-console
-git -C /build/ui-console checkout -q c8ac4862a019d7885b24927d9b4db5dd3e42a528
-test "$(git -C /build/ui-console rev-parse 'HEAD^{tree}')" = 6cf316ede8bbf2d16c7e7e8136d4a6060957c976
+checkout_source /build/ui-console c8ac4862a019d7885b24927d9b4db5dd3e42a528 6cf316ede8bbf2d16c7e7e8136d4a6060957c976
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-audio-sdl.git /build/audio-sdl
-git -C /build/audio-sdl checkout -q 2faed1c7e62c5f292948e7cd2398c184970cf794
-test "$(git -C /build/audio-sdl rev-parse 'HEAD^{tree}')" = b64e60cd12152fab64901e8c8da529501c60e2da
+checkout_source /build/audio-sdl 2faed1c7e62c5f292948e7cd2398c184970cf794 b64e60cd12152fab64901e8c8da529501c60e2da
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-input-sdl.git /build/input-sdl
-git -C /build/input-sdl checkout -q 842c39e89749aa3a8d02202b2afddd20b29cdfdb
-test "$(git -C /build/input-sdl rev-parse 'HEAD^{tree}')" = 4bb5cd0e9c4e34a6e27bf881538a4ff0fca13be4
+checkout_source /build/input-sdl 842c39e89749aa3a8d02202b2afddd20b29cdfdb 4bb5cd0e9c4e34a6e27bf881538a4ff0fca13be4
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-rsp-hle.git /build/rsp-hle
-git -C /build/rsp-hle checkout -q 8a7a472a7172eb2c8725b305eae26818ed7b51a2
-test "$(git -C /build/rsp-hle rev-parse 'HEAD^{tree}')" = 4a38979d0001a13a5c006cd632e4a63201ce4308
+checkout_source /build/rsp-hle 8a7a472a7172eb2c8725b305eae26818ed7b51a2 4a38979d0001a13a5c006cd632e4a63201ce4308
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-video-rice.git /build/video-rice
-git -C /build/video-rice checkout -q 038882dd2e7cb660fd7512c0745032f17edd0bfa
-test "$(git -C /build/video-rice rev-parse 'HEAD^{tree}')" = aa4255ba1d276ebb8722a44cf85bc8a6c6dd99d0
+checkout_source /build/video-rice 038882dd2e7cb660fd7512c0745032f17edd0bfa aa4255ba1d276ebb8722a44cf85bc8a6c6dd99d0
 git clone --filter=blob:none --no-checkout https://github.com/mupen64plus/mupen64plus-video-glide64mk2.git /build/video-glide64mk2
-git -C /build/video-glide64mk2 checkout -q b07cb0bc8f29d6ee43efdf0a4d5a1b878ba98393
-test "$(git -C /build/video-glide64mk2 rev-parse 'HEAD^{tree}')" = c8953f943c1ee229823eb050651ad6722212fb3a
+checkout_source /build/video-glide64mk2 b07cb0bc8f29d6ee43efdf0a4d5a1b878ba98393 c8953f943c1ee229823eb050651ad6722212fb3a
 git clone --filter=blob:none --no-checkout https://github.com/gonetz/GLideN64.git /build/video-gliden64
-git -C /build/video-gliden64 checkout -q c8ef81c7d9aede9f67f6ed3d3426c90541f9f13e
-test "$(git -C /build/video-gliden64 rev-parse 'HEAD^{tree}')" = cb5f1780c3c8ebb73997b2bcd1e0a790d49d8d26
+checkout_source /build/video-gliden64 c8ef81c7d9aede9f67f6ed3d3426c90541f9f13e cb5f1780c3c8ebb73997b2bcd1e0a790d49d8d26
 git clone --filter=blob:none --no-checkout https://github.com/spruceUI/mupen64plus-spruce.git /wrapper
-git -C /wrapper checkout -q b3cbeb9253ab8d683e2763b87c17d8d6a9313a32
-test "$(git -C /wrapper rev-parse 'HEAD^{tree}')" = ed65ac66dc524dff7970e7d78ba5a23a89acf387
+checkout_source /wrapper b3cbeb9253ab8d683e2763b87c17d8d6a9313a32 ed65ac66dc524dff7970e7d78ba5a23a89acf387
 git -C /build/core apply --check /work/patches/mupen64plus/1-sigusr1_save_and_quit-core.patch
 git -C /build/core apply /work/patches/mupen64plus/1-sigusr1_save_and_quit-core.patch
 git -C /build/video-glide64mk2 apply --check /work/patches/mupen64plus/2-center_viewport-video-glide64mk2.patch

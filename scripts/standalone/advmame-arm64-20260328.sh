@@ -2,6 +2,7 @@
 # advmame-arm64-20260328: standalone recipe advmame-arm64-20260328,
 # with patches at /work/patches/. Runs in cores-standalone-advmame:v1 (archive cores-standalone-advmame-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1774660735
@@ -12,8 +13,7 @@ export GIT_CONFIG_SYSTEM=/dev/null
 export GIT_CONFIG_GLOBAL=/dev/null
 export GIT_CONFIG_PARAMETERS=''"'"'core.abbrev=8'"'"''
 git clone --filter=blob:none --no-checkout https://github.com/amadvance/advancemame.git /build/advancemame
-git -C /build/advancemame checkout -q 8da8d34e082380f89a60298778aac72a533b28a4
-test "$(git -C /build/advancemame rev-parse 'HEAD^{tree}')" = 54302d95baf4b56133742bdae79fbd1d946b82fb
+checkout_source /build/advancemame 8da8d34e082380f89a60298778aac72a533b28a4 54302d95baf4b56133742bdae79fbd1d946b82fb
 git -C /build/advancemame rev-parse HEAD > /output/source-commit.txt
 cd /build/advancemame
 set +u

@@ -8,6 +8,9 @@ on:
         default: ''
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: ''
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               git clone --depth 1 --recurse-submodules https://github.com/jtothebell/fake-08.git
               cd fake-08
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               [ -n "$REF" ] && git fetch origin && git checkout "$REF"
               make -C platform/libretro CC=${HOST_CC}-gcc CXX=${HOST_CC}-g++ -j$(nproc)
               cp platform/libretro/fake08_libretro.so /output/cores64/
@@ -65,7 +68,7 @@ jobs:
             bash -c '
               git clone --depth 1 --recurse-submodules https://github.com/jtothebell/fake-08.git
               cd fake-08
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               [ -n "$REF" ] && git fetch origin && git checkout "$REF"
               make -C platform/libretro CC=${HOST_CC}-gcc CXX=${HOST_CC}-g++ -j$(nproc)
               cp platform/libretro/fake08_libretro.so /output/cores/

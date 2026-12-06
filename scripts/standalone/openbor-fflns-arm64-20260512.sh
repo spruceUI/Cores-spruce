@@ -2,6 +2,7 @@
 # openbor-fflns-arm64-20260512: standalone recipe openbor-fflns-arm64-20260512,
 # with patches at /work/patches/. Runs in cores-standalone-openbor-fflns:v1 (archive cores-standalone-openbor-fflns-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1778573518
@@ -9,8 +10,7 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-linux-gnu SOURCE=/build/openbor BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/gonzalomvp/openbor.git /build/openbor
-git -C /build/openbor checkout -q 4c8677c2a747b13dbf0e2f9162509ac14a138c9c
-test "$(git -C /build/openbor rev-parse 'HEAD^{tree}')" = 4f3feedcafb89a9eda3323b5d2deba78f865db4c
+checkout_source /build/openbor 4c8677c2a747b13dbf0e2f9162509ac14a138c9c 4f3feedcafb89a9eda3323b5d2deba78f865db4c
 git -C /build/openbor rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /tmp/001-default-fflns-cfg.patch)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/ljhmd0825/OpenBoR-spruce/53ba41006f2aa571b5d65e78fd99b7e2f3919c83/patches/fflns/001-default-fflns-cfg.patch /tmp/001-default-fflns-cfg.patch

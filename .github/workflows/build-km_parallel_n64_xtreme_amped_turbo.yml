@@ -8,6 +8,9 @@ on:
         default: ''
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: ''
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               git clone --depth 1 https://github.com/KMFDManic/parallel-n64.git
               cd parallel-n64
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               [ -n "$REF" ] && git fetch origin && git checkout "$REF"
               make platform=unix ARCH=aarch64 WITH_DYNAREC=aarch64 FORCE_GLES=1 CC=${HOST_CC}-gcc CXX=${HOST_CC}-g++ -j$(nproc)
               find . -name "*_libretro.so" -exec cp {} /output/cores64/km_parallel_n64_xtreme_amped_turbo_libretro.so \;
@@ -65,7 +68,7 @@ jobs:
             bash -c '
               git clone --depth 1 https://github.com/KMFDManic/parallel-n64.git
               cd parallel-n64
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               [ -n "$REF" ] && git fetch origin && git checkout "$REF"
               make platform=unix ARCH=arm WITH_DYNAREC=arm FORCE_GLES=1 CC=${HOST_CC}-gcc CXX=${HOST_CC}-g++ -j$(nproc)
               find . -name "*_libretro.so" -exec cp {} /output/cores/km_parallel_n64_xtreme_amped_turbo_libretro.so \;

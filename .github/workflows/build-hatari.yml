@@ -8,6 +8,9 @@ on:
         default: 'c605d3aa342f2ad8f915f94bf03bae018e1be7b7'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: 'c605d3aa342f2ad8f915f94bf03bae018e1be7b7'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh hatari
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-hatari fetch origin "$REF"
                 git -C libretro-hatari checkout --detach FETCH_HEAD
@@ -69,7 +72,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh hatari
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-hatari fetch origin "$REF"
                 git -C libretro-hatari checkout --detach FETCH_HEAD

@@ -2,6 +2,7 @@
 # vtree-arm64: standalone recipe vtree-arm64,
 # with patches at /work/patches/. Runs in cores-standalone-vtree:v1 (archive cores-standalone-vtree-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1776730893
@@ -11,8 +12,7 @@ export CROSS=aarch64-linux-gnu SOURCE=/src BUILD_DIR=/tmp/standalone-build DIST=
 export PKG_CONFIG_PATH=/usr/lib/aarch64-linux-gnu/pkgconfig
 export PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig
 git clone --filter=blob:none --no-checkout https://github.com/MustardOS/vtree.git /src
-git -C /src checkout -q 560205b6198ac9e0e28975d42fcaee4c28989015
-test "$(git -C /src rev-parse 'HEAD^{tree}')" = 8c9a367d5c97f4011f81807b5c3f36a011cb9276
+checkout_source /src 560205b6198ac9e0e28975d42fcaee4c28989015 8c9a367d5c97f4011f81807b5c3f36a011cb9276
 git -C /src rev-parse HEAD > /output/source-commit.txt
 git -C /src apply --check /work/patches/vtree/0001-nintendo-button-labels.patch
 git -C /src apply /work/patches/vtree/0001-nintendo-button-labels.patch

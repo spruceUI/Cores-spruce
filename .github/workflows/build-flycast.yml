@@ -8,6 +8,9 @@ on:
         default: '392a429e8b040b3e5bf6696cb4f984274fc44123'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '392a429e8b040b3e5bf6696cb4f984274fc44123'
@@ -63,7 +66,7 @@ jobs:
         # flycast-libretro-t3 (scripts/standalone/): the core spruce ships (Arm GNU Toolchain 10.3, GLES and Vulkan).
         run: |
           mkdir -p output/cores64 output-t3
-          docker run --rm -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
+          docker run --rm -e USE_LATEST="${{ inputs.use_latest }}" -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
             -v "$GITHUB_WORKSPACE:/work:ro" -v "$GITHUB_WORKSPACE/output-t3:/output" "$T3_IMAGE" \
             bash -l /work/scripts/standalone/flycast-libretro-t3.sh
           python3 scripts/standalone/check.py scripts/standalone/flycast.json flycast-libretro-t3 output-t3 card-t3
@@ -76,7 +79,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh flycast
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-flycast fetch origin "$REF"
                 git -C libretro-flycast checkout --detach FETCH_HEAD

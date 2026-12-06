@@ -2,6 +2,7 @@
 # vtree-mini: standalone recipe vtree-mini,
 # with patches at /work/patches/. Runs in cores-standalone-miyoomini:v1 (archive cores-standalone-miyoomini-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1776744729
@@ -11,18 +12,14 @@ export CROSS=arm-linux-gnueabihf SOURCE=/build/vtree BUILD_DIR=/tmp/standalone-b
 export CC=arm-linux-gnueabihf-gcc
 export STRIP=arm-linux-gnueabihf-strip
 git clone --filter=blob:none --no-checkout https://github.com/MustardOS/vtree.git /build/vtree
-git -C /build/vtree checkout -q 560205b6198ac9e0e28975d42fcaee4c28989015
-test "$(git -C /build/vtree rev-parse 'HEAD^{tree}')" = 8c9a367d5c97f4011f81807b5c3f36a011cb9276
+checkout_source /build/vtree 560205b6198ac9e0e28975d42fcaee4c28989015 8c9a367d5c97f4011f81807b5c3f36a011cb9276
 git -C /build/vtree rev-parse HEAD > /output/source-commit.txt
 git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL.git /tmp/SDL_src
-git -C /tmp/SDL_src checkout -q 9c821dc21ccbd69b2bda421fdb35cb4ae2da8f5e
-test "$(git -C /tmp/SDL_src rev-parse 'HEAD^{tree}')" = 8ee44e4aa6c3508e99a596d4c09875d3313657f6
+checkout_source /tmp/SDL_src 9c821dc21ccbd69b2bda421fdb35cb4ae2da8f5e 8ee44e4aa6c3508e99a596d4c09875d3313657f6
 git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL_ttf.git /tmp/SDL_ttf_src
-git -C /tmp/SDL_ttf_src checkout -q 4a318f8dfaa1bb6f10e0c5e54052e25d3c7f3440
-test "$(git -C /tmp/SDL_ttf_src rev-parse 'HEAD^{tree}')" = 6c0753a1d7b377fe988f018c2e0ca9186d341133
+checkout_source /tmp/SDL_ttf_src 4a318f8dfaa1bb6f10e0c5e54052e25d3c7f3440 6c0753a1d7b377fe988f018c2e0ca9186d341133
 git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL_image.git /tmp/SDL_image_src
-git -C /tmp/SDL_image_src checkout -q abcf63aa71b4e3ac32120fa9870a6500ddcdcc89
-test "$(git -C /tmp/SDL_image_src rev-parse 'HEAD^{tree}')" = bfc0eb8d1a8d8e5f1b4aa1e4c494655972b3a045
+checkout_source /tmp/SDL_image_src abcf63aa71b4e3ac32120fa9870a6500ddcdcc89 bfc0eb8d1a8d8e5f1b4aa1e4c494655972b3a045
 mkdir -p "$(dirname /opt/spruce-mini-libs/libSDL2-2.0.so.0)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2-2.0.so.0 /opt/spruce-mini-libs/libSDL2-2.0.so.0
 echo 'f55f2f1a092e3f1d99966b82dc3f07372d16b3f8ac2a14a021fb7d291ef71f54  /opt/spruce-mini-libs/libSDL2-2.0.so.0' | sha256sum -c -

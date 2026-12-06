@@ -2,6 +2,7 @@
 # flycast-standalone-t3-lto: standalone recipe flycast-standalone-t3-lto,
 # with patches at /work/patches/. Runs in cores-arm64-standalone:v2 (archive cores-arm64-standalone-v2.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1786747058
@@ -17,9 +18,8 @@ export WRAP_KEEP_FLAGS=-flto=8
 export WRAP_LINK='-Wl,--allow-shlib-undefined -L/tmp/deplibs -Wl,-rpath-link=/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu'
 export WRAP_LOG=/output/calls.log
 git clone --filter=blob:none --no-checkout https://github.com/flyinghead/flycast.git /src
-git -C /src checkout -q 5aa091fde632fb332c8d8c34e280d62dc951954c
-test "$(git -C /src rev-parse 'HEAD^{tree}')" = 6384bacac6a2be89164a923372052a7ad1dff05a
-git -C /src submodule update --init --recursive --depth 1 -q
+checkout_source /src 5aa091fde632fb332c8d8c34e280d62dc951954c 6384bacac6a2be89164a923372052a7ad1dff05a
+update_submodules /src --depth 1 -q
 git -C /src rev-parse HEAD > /output/source-commit.txt
 cd /src
 set +u +o pipefail

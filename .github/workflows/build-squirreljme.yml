@@ -8,6 +8,9 @@ on:
         default: 'c8de2e47c2994f1c36215dd29d44fecf086f25ca'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: 'c8de2e47c2994f1c36215dd29d44fecf086f25ca'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh squirreljme
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-squirreljme fetch origin "$REF"
                 git -C libretro-squirreljme checkout --detach FETCH_HEAD

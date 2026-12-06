@@ -2,6 +2,7 @@
 # scummvm-mini: standalone recipe scummvm-mini,
 # with patches at /work/patches/. Runs in cores-standalone-mini:v1 (archive cores-standalone-mini-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1774998874
@@ -13,12 +14,10 @@ export SYSROOT=/opt/miyoomini-toolchain/arm-linux-gnueabihf/libc
 export CC=arm-linux-gnueabihf-gcc
 export CXX=arm-linux-gnueabihf-g++
 git clone --filter=blob:none --no-checkout https://github.com/scummvm/scummvm.git /build/scummvm
-git -C /build/scummvm checkout -q d21ef2e4cb9a9c979b111375624bdf5b66d91bfa
-test "$(git -C /build/scummvm rev-parse 'HEAD^{tree}')" = 96e7c23fab015c2a06189052778841fd2a25ec27
+checkout_source /build/scummvm d21ef2e4cb9a9c979b111375624bdf5b66d91bfa 96e7c23fab015c2a06189052778841fd2a25ec27
 git -C /build/scummvm rev-parse HEAD > /output/source-commit.txt
 git clone --filter=blob:none --no-checkout https://github.com/divideconcept/FluidLite.git /tmp/FluidLite
-git -C /tmp/FluidLite checkout -q 4a01cf1c67419e71da971d209f2855bbf4f3bab8
-test "$(git -C /tmp/FluidLite rev-parse 'HEAD^{tree}')" = dc021a2d5af7fc8aec051b369dc63eb759f7853b
+checkout_source /tmp/FluidLite 4a01cf1c67419e71da971d209f2855bbf4f3bab8 dc021a2d5af7fc8aec051b369dc63eb759f7853b
 mkdir -p "$(dirname /tmp/libogg-1.3.5.tar.xz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz /tmp/libogg-1.3.5.tar.xz
 echo 'c4d91be36fc8e54deae7575241e03f4211eb102afb3fc0775fbbc1b740016705  /tmp/libogg-1.3.5.tar.xz' | sha256sum -c -

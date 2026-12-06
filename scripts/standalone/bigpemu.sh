@@ -2,6 +2,7 @@
 # bigpemu: standalone recipe bigpemu,
 # with patches at /work/patches/. Runs in cores-standalone-gl4es:v1 (archive cores-standalone-gl4es-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1787970282
@@ -9,12 +10,10 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-linux-gnu SOURCE=/build/gl4es BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/ptitSeb/gl4es.git /build/gl4es
-git -C /build/gl4es checkout -q 81547d986798e876de8b434193920b606a72363f
-test "$(git -C /build/gl4es rev-parse 'HEAD^{tree}')" = 54e8b23d105d6347f76479dcfb9e22cca844ef63
+checkout_source /build/gl4es 81547d986798e876de8b434193920b606a72363f 54e8b23d105d6347f76479dcfb9e22cca844ef63
 git -C /build/gl4es rev-parse HEAD > /output/source-commit.txt
 git clone --filter=blob:none --no-checkout https://github.com/spruceUI/BigPEmu-spruce.git /pkg
-git -C /pkg checkout -q c572022beac5fe1f3bda5fadb982f4e5696b694a
-test "$(git -C /pkg rev-parse 'HEAD^{tree}')" = 560e4257e8021d5ff01f8da8dcf0f98403a87404
+checkout_source /pkg c572022beac5fe1f3bda5fadb982f4e5696b694a 560e4257e8021d5ff01f8da8dcf0f98403a87404
 mkdir -p "$(dirname /tmp/bigpemu.tar.gz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.richwhitehouse.com/jaguar/builds/BigPEmu_LinuxARM64_v1221.tar.gz /tmp/bigpemu.tar.gz
 echo 'a73cb33b27cf1178e487c9eb5b784bdcaac2209fe92a8ed85d3905d52a37a7e4  /tmp/bigpemu.tar.gz' | sha256sum -c -

@@ -2,6 +2,7 @@
 # yabasanshiro-arm64-pgo: standalone recipe yabasanshiro-arm64-pgo,
 # with patches at /work/patches/. Runs in cores-standalone-yabasanshiro-pgo:v2 (archive cores-standalone-yabasanshiro-pgo-v2.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1730323839
@@ -23,9 +24,8 @@ export WRAP_KEEP_FLAGS='-flto=8 -fprofile-use -fprofile-correction -Wno-missing-
 export WRAP_LINK='-Wl,--allow-shlib-undefined -L/tmp/deplibs -Wl,-rpath-link=/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu'
 export WRAP_LOG=/output/calls.log
 git clone --filter=blob:none --no-checkout https://github.com/sydarn/yabause.git /build/yabasanshiro
-git -C /build/yabasanshiro checkout -q a40dace1ae0af3ebd45848549fdf396f40e3930f
-test "$(git -C /build/yabasanshiro rev-parse 'HEAD^{tree}')" = 52b40bd06d2f827de62f89da0e3a30dffc3cbb4e
-git -C /build/yabasanshiro submodule update --init --recursive --depth 1 -q
+checkout_source /build/yabasanshiro a40dace1ae0af3ebd45848549fdf396f40e3930f 52b40bd06d2f827de62f89da0e3a30dffc3cbb4e
+update_submodules /build/yabasanshiro --depth 1 -q
 git -C /build/yabasanshiro rev-parse HEAD > /output/source-commit.txt
 git -C /build/yabasanshiro apply --check /work/patches/yabasanshiro/fix-libchdr-target-name.patch
 git -C /build/yabasanshiro apply /work/patches/yabasanshiro/fix-libchdr-target-name.patch

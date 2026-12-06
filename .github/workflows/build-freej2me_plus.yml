@@ -19,6 +19,9 @@ on:
         default: ''
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: ''
@@ -49,7 +52,7 @@ jobs:
         run: |
           git clone https://github.com/TASEmulators/freej2me-plus.git freej2me
           cd freej2me
-          REF="${{ inputs.core_ref }}"
+          if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
           if [ -n "$REF" ]; then git checkout "$REF"; fi
           git log -1 --oneline
           # No bundled runtime archive here: the core falls back to the JRE and

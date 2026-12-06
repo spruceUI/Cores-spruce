@@ -2,6 +2,7 @@
 # uae4arm-lakka-rpi3-composite-20240502: standalone recipe uae4arm-lakka-rpi3-composite-20240502,
 # with patches at /work/patches/. Runs in cores-standalone-lakka-focal:v1 (archive cores-standalone-lakka-focal-v1.tar.gz).
 set -euo pipefail
+source /work/scripts/standalone/source.sh
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ASMFLAGS ASFLAGS MAKE MAKEFLAGS GNUMAKEFLAGS MAKEFILES MAKEOVERRIDES MFLAGS GIT_VERSION EMULATOR_BUILD HAS_GPU IS_X86 USE_BLARGG_APU ARCH ARCH_AARCH64 ARCH_ARM ARCH_X86 ARCH_X86_64 HAVE_SSA LIBRETRO_EMBED_FFMPEG OPENGL CMAKE_TOOLCHAIN_FILE SOURCE_DATE_EPOCH CMAKE_GENERATOR CMAKE_GENERATOR_PLATFORM CMAKE_GENERATOR_TOOLSET CMAKE_BUILD_PARALLEL_LEVEL GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_CONFIG_SYSTEM GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_CONFIG
 export SOURCE_DATE_EPOCH=1714681962
@@ -9,8 +10,7 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-libreelec-linux-gnueabi SOURCE=/home/docker/Lakka BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/ToKe79/Lakka-LibreELEC.git /home/docker/Lakka
-git -C /home/docker/Lakka checkout -q faf53a9754f4184a69a51c7e31ec042b555a5056
-test "$(git -C /home/docker/Lakka rev-parse 'HEAD^{tree}')" = 0326ab1ddac94273ace16aa44bdda41de28c911c
+checkout_source /home/docker/Lakka faf53a9754f4184a69a51c7e31ec042b555a5056 0326ab1ddac94273ace16aa44bdda41de28c911c
 git -C /home/docker/Lakka rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /home/docker/Lakka/sources/gmp/gmp-6.2.1.tar.xz)"
 PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://ftp.gnu.org/gnu/gmp/gmp-6.2.1.tar.xz /home/docker/Lakka/sources/gmp/gmp-6.2.1.tar.xz

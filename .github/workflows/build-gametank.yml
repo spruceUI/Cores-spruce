@@ -8,6 +8,9 @@ on:
         default: ''
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: ''
@@ -42,7 +45,7 @@ jobs:
       - name: Clone gametank-libretro
         run: |
           git clone https://github.com/SundownerSport/gametank-libretro.git
-          REF="${{ inputs.core_ref }}"
+          if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
           if [ -n "$REF" ]; then
             git -C gametank-libretro checkout "$REF"
           fi

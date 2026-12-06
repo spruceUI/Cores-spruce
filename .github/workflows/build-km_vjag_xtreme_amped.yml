@@ -8,6 +8,9 @@ on:
         default: ''
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: ''
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               git clone --depth 1 https://github.com/KMFDManic/virtualjaguar-libretro.git
               cd virtualjaguar-libretro
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               [ -n "$REF" ] && git fetch origin && git checkout "$REF"
               make platform=unix CC=${HOST_CC}-gcc CXX=${HOST_CC}-g++ -j$(nproc)
               find . -name "*_libretro.so" -exec cp {} /output/cores64/km_vjag_xtreme_amped_libretro.so \;
@@ -65,7 +68,7 @@ jobs:
             bash -c '
               git clone --depth 1 https://github.com/KMFDManic/virtualjaguar-libretro.git
               cd virtualjaguar-libretro
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               [ -n "$REF" ] && git fetch origin && git checkout "$REF"
               make platform=unix CC=${HOST_CC}-gcc CXX=${HOST_CC}-g++ -j$(nproc)
               find . -name "*_libretro.so" -exec cp {} /output/cores/km_vjag_xtreme_amped_libretro.so \;

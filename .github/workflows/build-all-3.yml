@@ -2,7 +2,16 @@ name: Build All Cores (3/3 — Custom)
 
 on:
   workflow_dispatch:
+    inputs:
+      use_latest:
+        description: 'Use the latest upstream commits instead of pinned commits'
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      use_latest:
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -10,69 +19,115 @@ permissions:
 jobs:
   core_arqgba:
     uses: ./.github/workflows/build-arqgba.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqn64:
     uses: ./.github/workflows/build-arqn64.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqnes:
     uses: ./.github/workflows/build-arqnes.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqnes_arcade:
     uses: ./.github/workflows/build-arqnes_arcade.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqsnes:
     uses: ./.github/workflows/build-arqsnes.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqpsx:
     uses: ./.github/workflows/build-arqpsx.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqsat:
     uses: ./.github/workflows/build-arqsat.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqatr:
     uses: ./.github/workflows/build-arqatr.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_arqgen:
     uses: ./.github/workflows/build-arqgen.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_dsperate:
     uses: ./.github/workflows/build-dsperate.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_fake08:
     uses: ./.github/workflows/build-fake08.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_freej2me_plus:
     uses: ./.github/workflows/build-freej2me_plus.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_gloopy:
     uses: ./.github/workflows/build-gloopy.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_gamate:
     uses: ./.github/workflows/build-gamate.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_gametank:
     uses: ./.github/workflows/build-gametank.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_km_duckswanstation_xtreme_amped:
     uses: ./.github/workflows/build-km_duckswanstation_xtreme_amped.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_km_parallel_n64_xtreme_amped_turbo:
     uses: ./.github/workflows/build-km_parallel_n64_xtreme_amped_turbo.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_km_vjag_xtreme_amped:
     uses: ./.github/workflows/build-km_vjag_xtreme_amped.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_lcd:
     uses: ./.github/workflows/build-lcd.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_superwhizkid:
     uses: ./.github/workflows/build-superwhizkid.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_yabadabadoo:
     uses: ./.github/workflows/build-yabadabadoo.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_azahar:
     uses: ./.github/workflows/build-azahar.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_yabasanshiro:
     uses: ./.github/workflows/build-yabasanshiro.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}

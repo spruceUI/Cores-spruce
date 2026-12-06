@@ -8,6 +8,9 @@ on:
         default: '00c6c9df91d2c2daaae615cefad7911be556fbfa'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '00c6c9df91d2c2daaae615cefad7911be556fbfa'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh parallel_n64
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-parallel_n64 fetch origin "$REF"
                 git -C libretro-parallel_n64 checkout --detach FETCH_HEAD

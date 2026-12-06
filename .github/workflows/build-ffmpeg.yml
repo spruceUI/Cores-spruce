@@ -8,6 +8,9 @@ on:
         default: '4920879d2f09a78cdf855403c349457cee1c31da'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '4920879d2f09a78cdf855403c349457cee1c31da'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh ffmpeg
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-ffmpeg fetch origin "$REF"
                 git -C libretro-ffmpeg checkout --detach FETCH_HEAD
@@ -70,7 +73,7 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh ffmpeg
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-ffmpeg fetch origin "$REF"
                 git -C libretro-ffmpeg checkout --detach FETCH_HEAD

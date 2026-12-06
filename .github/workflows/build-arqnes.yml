@@ -8,6 +8,9 @@ on:
         default: ''
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: ''
@@ -49,7 +52,7 @@ jobs:
       - name: Clone arqNES
         run: |
           git clone https://github.com/Arqulation/arqNES.git arqnes
-          REF="${{ inputs.core_ref }}"
+          if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
           if [ -n "$REF" ]; then
             git -C arqnes checkout "$REF"
           fi

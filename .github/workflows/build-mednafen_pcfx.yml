@@ -8,6 +8,9 @@ on:
         default: '650c30ea2203636a1716675854d11c608ed6eacc'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
         default: '650c30ea2203636a1716675854d11c608ed6eacc'
@@ -53,7 +56,7 @@ jobs:
             bash -c '
               set -euo pipefail
               ./libretro-fetch.sh mednafen_pcfx
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-mednafen_pcfx fetch origin "$REF"
                 git -C libretro-mednafen_pcfx checkout --detach FETCH_HEAD
@@ -75,7 +78,7 @@ jobs:
             bash -c '
               set -euo pipefail
               ./libretro-fetch.sh mednafen_pcfx
-              REF="${{ inputs.core_ref }}"
+              if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
               if [ -n "$REF" ]; then
                 git -C libretro-mednafen_pcfx fetch origin "$REF"
                 git -C libretro-mednafen_pcfx checkout --detach FETCH_HEAD
