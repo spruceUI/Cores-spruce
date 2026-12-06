@@ -60,9 +60,9 @@ jobs:
           gunzip -c cores-arm64.tar.gz | docker load
           gunzip -c cores-armhf.tar.gz | docker load
 
-      - name: Clone pokedaisy-lr
+      - name: Clone PokeDaisy upstream
         run: |
-          git clone --branch plorp "https://gitlab.com/thwonp/pokedaisy-lr.git" pokedaisy
+          git clone "https://gitlab.com/pokedaisy/pokedaisy.git" pokedaisy
           if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
           if [ -n "$REF" ]; then
             git -C pokedaisy checkout "$REF"
@@ -78,7 +78,7 @@ jobs:
           categories = "Emulator"
           license = "MPL-2.0"
           permissions = ""
-          display_version = "0.3"
+          display_version = "0.4"
           manufacturer = "Nintendo"
           systemname = "Game Boy Color"
           systemid = "gbc"
@@ -93,7 +93,7 @@ jobs:
           categories = "Emulator"
           license = "MPL-2.0"
           permissions = ""
-          display_version = "0.3"
+          display_version = "0.4"
           manufacturer = "Nintendo"
           systemname = "Game Boy Advance"
           systemid = "gba"
@@ -108,7 +108,7 @@ jobs:
           categories = "Emulator"
           license = "MPL-2.0"
           permissions = ""
-          display_version = "0.3"
+          display_version = "0.4-one-screen"
           manufacturer = "Nintendo"
           systemname = "Nintendo DS"
           systemid = "nds"
