@@ -3,14 +3,21 @@ name: Build uae4arm
 on:
   workflow_dispatch:
     inputs:
+      use_latest:
+        description: 'Build the current upstream tip instead of the pinned revision'
+        type: boolean
+        default: false
       core_ref:
         description: 'Core git ref (commit/tag/branch, blank for latest)'
-        default: ''
+        default: 'b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61'
   workflow_call:
     inputs:
+      use_latest:
+        type: boolean
+        default: false
       core_ref:
         type: string
-        default: ''
+        default: 'b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61'
 
 permissions:
   contents: write
@@ -53,10 +60,13 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh uae4arm
-              REF="${{ inputs.core_ref }}"
-              if [ -n "$REF" ]; then
+              if [ "${{ inputs.use_latest }}" != "true" ]; then
+                REF="${{ inputs.core_ref }}"
+                REF="${REF:-b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61}"
                 git -C libretro-uae4arm fetch origin "$REF"
                 git -C libretro-uae4arm checkout --detach FETCH_HEAD
+                git -C libretro-uae4arm submodule update --init --recursive
+              else
                 git -C libretro-uae4arm submodule update --init --recursive
               fi
               apt-get update
@@ -87,10 +97,13 @@ jobs:
             bash -c '
               set -e
               ./libretro-fetch.sh uae4arm
-              REF="${{ inputs.core_ref }}"
-              if [ -n "$REF" ]; then
+              if [ "${{ inputs.use_latest }}" != "true" ]; then
+                REF="${{ inputs.core_ref }}"
+                REF="${REF:-b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61}"
                 git -C libretro-uae4arm fetch origin "$REF"
                 git -C libretro-uae4arm checkout --detach FETCH_HEAD
+                git -C libretro-uae4arm submodule update --init --recursive
+              else
                 git -C libretro-uae4arm submodule update --init --recursive
               fi
               dpkg --add-architecture armhf

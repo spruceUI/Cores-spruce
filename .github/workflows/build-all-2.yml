@@ -197,13 +197,10 @@ jobs:
     with:
       use_latest: ${{ inputs.use_latest }}
 
-  core_uae4arm_lakka:
-    if: ${{ inputs.use_latest == false }}
-    uses: ./.github/workflows/build-uae4arm-lakka.yml
-
-  core_uae4arm_latest:
-    if: ${{ inputs.use_latest }}
+  core_uae4arm:
     uses: ./.github/workflows/build-uae4arm.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
 
   core_uw8:
     uses: ./.github/workflows/build-uw8.yml

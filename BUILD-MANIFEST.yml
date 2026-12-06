@@ -27,8 +27,8 @@ pinned_commits_and_specific_recipes:
       core_ref: f0d4a0118a9733a1f10bce5a4ac772c474f9300d
     - workflow: .github/workflows/build-squirreljme.yml
       core_ref: c8de2e47c2994f1c36215dd29d44fecf086f25ca
-    - workflow: .github/workflows/build-uae4arm-lakka.yml
-      core_ref: dafd48fad7510ebc2f90ebdee8331bbdcf65fd49
+    - workflow: .github/workflows/build-uae4arm.yml
+      core_ref: b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61
     - workflow: .github/workflows/build-vecx.yml
       core_ref: 8f671cc9d737f2890c3ce19e177e2984dcae121f
   specific_recipes:
@@ -95,10 +95,6 @@ pinned_commits_and_specific_recipes:
         - scummvm-arm64
         - scummvm-a30
         - scummvm-mini
-    - workflow: .github/workflows/build-uae4arm-lakka.yml
-      manifest: scripts/standalone/uae4arm.json
-      recipes:
-        - uae4arm-lakka-rpi3-composite-20240502
     - workflow: .github/workflows/build-vtree.yml
       manifest: scripts/standalone/vtree.json
       recipes:
@@ -186,7 +182,6 @@ always_latest:
     - .github/workflows/build-theodore.yml
     - .github/workflows/build-tic80.yml
     - .github/workflows/build-tyrquake.yml
-    - .github/workflows/build-uae4arm.yml
     - .github/workflows/build-uw8.yml
     - .github/workflows/build-uzem.yml
     - .github/workflows/build-vemulator.yml
