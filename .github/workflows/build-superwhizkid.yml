@@ -69,6 +69,7 @@ jobs:
           fi
           mkdir -p output/info
           cp superwhizkid/libretro/superwhizkid_libretro.info output/info/
+          cp superwhizkid/libretro/superwhizkid_dual_libretro.info output/info/
 
       - name: Build arm64
         run: |
@@ -82,9 +83,10 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends cc65 python3
               cmake -S . -B build-arm64 -DCMAKE_BUILD_TYPE=Release
-              cmake --build build-arm64 --parallel "$(nproc)" --target superwhizkid_libretro
+              cmake --build build-arm64 --parallel "$(nproc)" --target superwhizkid_libretro superwhizkid_dual_libretro
             '
           cp superwhizkid/build-arm64/superwhizkid_libretro.so output/cores64/
+          cp superwhizkid/build-arm64/superwhizkid_dual_libretro.so output/cores64/
 
       - name: Build armhf
         run: |
@@ -99,9 +101,12 @@ jobs:
               apt-get install -y --no-install-recommends cc65 python3
               cmake -S . -B build-armhf -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard"
-              cmake --build build-armhf --parallel "$(nproc)" --target superwhizkid_libretro
+              cmake --build build-armhf --parallel "$(nproc)" --target superwhizkid_libretro superwhizkid_dual_libretro
             '
           cp superwhizkid/build-armhf/superwhizkid_libretro.so output/cores/
+          cp superwhizkid/build-armhf/superwhizkid_dual_libretro.so output/cores/
+          mkdir -p output/BIOS
+          cp superwhizkid/build-armhf/gamate_bios_swk_embedded.bin output/BIOS/gamate_bios_swk.bin
 
       - name: Check architectures and glibc floors
         run: |
@@ -137,6 +142,18 @@ jobs:
           }
           require_floor output/cores64/superwhizkid_libretro.so 2.31
           require_floor output/cores/superwhizkid_libretro.so 2.23
+          for core in superwhizkid_dual_libretro.so; do
+            file "output/cores64/$core" | grep -Eqi 'aarch64|ARM aarch64' || {
+              echo "::error::arm64 $core build is not aarch64"
+              exit 1
+            }
+            file "output/cores/$core" | grep -q 'ARM, EABI5' || {
+              echo "::error::armhf $core build is not 32-bit ARM"
+              exit 1
+            }
+            require_floor "output/cores64/$core" 2.31
+            require_floor "output/cores/$core" 2.23
+          done
 
       - name: Package and upload
         env:
@@ -144,10 +161,11 @@ jobs:
         run: |
           cd output
           CONTENTS=""
-          [ -f cores64/superwhizkid_libretro.so ] && CONTENTS="$CONTENTS cores64/"
-          [ -f cores/superwhizkid_libretro.so ] && CONTENTS="$CONTENTS cores/"
-          [ -f info/superwhizkid_libretro.info ] && CONTENTS="$CONTENTS info/"
-          if [ -f cores64/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_libretro.so ]; then
+          if [ -f cores64/superwhizkid_libretro.so ] || [ -f cores64/superwhizkid_dual_libretro.so ]; then CONTENTS="$CONTENTS cores64/"; fi
+          if [ -f cores/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_dual_libretro.so ]; then CONTENTS="$CONTENTS cores/"; fi
+          if [ -f info/superwhizkid_libretro.info ] || [ -f info/superwhizkid_dual_libretro.info ]; then CONTENTS="$CONTENTS info/"; fi
+          [ -f BIOS/gamate_bios_swk.bin ] && CONTENTS="$CONTENTS BIOS/"
+          if [ -f cores64/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_dual_libretro.so ] || [ -f cores/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_dual_libretro.so ]; then
             zip -r superwhizkid_libretro.zip $CONTENTS
             gh release upload "beta-${{ github.ref_name }}" superwhizkid_libretro.zip --clobber
           else

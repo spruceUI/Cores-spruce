@@ -49,6 +49,7 @@ cd spruceOS
 for directory in cores cores64 info; do
   mkdir -p "RetroArch/.retroarch/$directory"
 done
+mkdir -p BIOS
 
 copied=0
 for source_dir in "${source_dirs[@]}"; do
@@ -59,14 +60,20 @@ for source_dir in "${source_dirs[@]}"; do
       */cores/*) component=cores ;;
       */cores64/*) component=cores64 ;;
       */info/*) component=info ;;
+      */BIOS/*) component=BIOS ;;
       *) continue ;;
     esac
     filename=${relative##*/}
     case "$component:$filename" in
       cores:*.so|cores64:*.so|info:*.info) ;;
+      BIOS:gamate_bios_swk.bin) ;;
       *) continue ;;
     esac
-    target="RetroArch/.retroarch/$component/$filename"
+    if [[ "$component" == "BIOS" ]]; then
+      target="BIOS/$filename"
+    else
+      target="RetroArch/.retroarch/$component/$filename"
+    fi
     if ! cmp -s "$file" "$target" 2>/dev/null; then
       cp "$file" "$target"
       copied=$((copied + 1))
@@ -81,7 +88,7 @@ fi
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add RetroArch/.retroarch/cores RetroArch/.retroarch/cores64 RetroArch/.retroarch/info
+git add RetroArch/.retroarch/cores RetroArch/.retroarch/cores64 RetroArch/.retroarch/info BIOS
 if git diff --cached --quiet; then
   echo "No component changes to propose; skipping PR."
   exit 0
