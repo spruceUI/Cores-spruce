@@ -51,12 +51,15 @@ jobs:
           mkdir -p output/cores64
           docker run --rm -v ${{ github.workspace }}/output:/output cores-arm64 \
             bash -c '
+              set -e
               ./libretro-fetch.sh uae4arm
               REF="${{ inputs.core_ref }}"
               if [ -n "$REF" ]; then
-                cd libretro-uae4arm && git fetch origin && git checkout "$REF" && cd ..
+                git -C libretro-uae4arm fetch origin "$REF"
+                git -C libretro-uae4arm checkout --detach FETCH_HEAD
+                git -C libretro-uae4arm submodule update --init --recursive
               fi
-              ./libretro-build.sh uae4arm
+              FORMAT_COMPILER_TARGET=unix_aarch64 ./libretro-build.sh uae4arm
               cp dist/unix/uae4arm_libretro.so /output/cores64/
             '
       - name: Build armhf
