@@ -237,3 +237,7 @@ jobs:
     with:
       use_latest: ${{ inputs.use_latest }}
 
+  core_yabasanshiro:
+    uses: ./.github/workflows/build-yabasanshiro.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
