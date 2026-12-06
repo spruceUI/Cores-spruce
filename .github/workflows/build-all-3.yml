@@ -17,6 +17,12 @@ permissions:
   contents: write
 
 jobs:
+
+  core_azahar:
+    uses: ./.github/workflows/build-azahar.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+
   core_arqgba:
     uses: ./.github/workflows/build-arqgba.yml
     with:
@@ -112,6 +118,11 @@ jobs:
     with:
       use_latest: ${{ inputs.use_latest }}
 
+  core_pokedaisy:
+    uses: ./.github/workflows/build-pokedaisy.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+
   core_superwhizkid:
     uses: ./.github/workflows/build-superwhizkid.yml
     with:
@@ -119,11 +130,6 @@ jobs:
 
   core_yabadabadoo:
     uses: ./.github/workflows/build-yabadabadoo.yml
-    with:
-      use_latest: ${{ inputs.use_latest }}
-
-  core_azahar:
-    uses: ./.github/workflows/build-azahar.yml
     with:
       use_latest: ${{ inputs.use_latest }}
 
