@@ -94,6 +94,9 @@ jobs:
                 git -C libretro-uae4arm submodule update --init --recursive
               fi
               dpkg --add-architecture armhf
+              if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+                sed -i '/^Architectures:/d; /^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+              fi
               printf "%s\n" \
                 "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports noble main universe" \
                 "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports noble-updates main universe" \
