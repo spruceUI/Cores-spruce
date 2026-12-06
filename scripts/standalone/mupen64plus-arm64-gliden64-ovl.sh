@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mupen64plus-arm64-gliden64-ovl: cores-experimental standalone recipe mupen64plus-arm64-gliden64-ovl (9f6b4d3), as `cores.py standalone script` renders it,
+# mupen64plus-arm64-gliden64-ovl: standalone recipe mupen64plus-arm64-gliden64-ovl,
 # with patches at /work/patches/. Runs in cores-standalone-mupen64plus:v1 (archive cores-standalone-mupen64plus-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

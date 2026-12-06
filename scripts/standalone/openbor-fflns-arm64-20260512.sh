@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# openbor-fflns-arm64-20260512: cores-experimental standalone recipe openbor-fflns-arm64-20260512 (c40801e), as `cores.py standalone script` renders it,
+# openbor-fflns-arm64-20260512: standalone recipe openbor-fflns-arm64-20260512,
 # with patches at /work/patches/. Runs in cores-standalone-openbor-fflns:v1 (archive cores-standalone-openbor-fflns-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -13,7 +13,7 @@ git -C /build/openbor checkout -q 4c8677c2a747b13dbf0e2f9162509ac14a138c9c
 test "$(git -C /build/openbor rev-parse 'HEAD^{tree}')" = 4f3feedcafb89a9eda3323b5d2deba78f865db4c
 git -C /build/openbor rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /tmp/001-default-fflns-cfg.patch)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/ljhmd0825/OpenBoR-spruce/53ba41006f2aa571b5d65e78fd99b7e2f3919c83/patches/fflns/001-default-fflns-cfg.patch /tmp/001-default-fflns-cfg.patch
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/ljhmd0825/OpenBoR-spruce/53ba41006f2aa571b5d65e78fd99b7e2f3919c83/patches/fflns/001-default-fflns-cfg.patch /tmp/001-default-fflns-cfg.patch
 echo 'b1c7a1bfe8fa5e7de5e789ef1d4027599c7f80065f9f4744e1921a4c1f6714ef  /tmp/001-default-fflns-cfg.patch' | sha256sum -c -
 cd /build/openbor
 set +u

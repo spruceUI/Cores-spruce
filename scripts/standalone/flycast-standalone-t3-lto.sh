@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# flycast-standalone-t3-lto: cores-experimental standalone recipe flycast-standalone-t3-lto (9f6b4d3), as `cores.py standalone script` renders it,
+# flycast-standalone-t3-lto: standalone recipe flycast-standalone-t3-lto,
 # with patches at /work/patches/. Runs in cores-arm64-standalone:v2 (archive cores-arm64-standalone-v2.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

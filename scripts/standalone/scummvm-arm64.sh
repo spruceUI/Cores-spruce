@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scummvm-arm64: cores-experimental standalone recipe scummvm-arm64 (9f6b4d3), as `cores.py standalone script` renders it,
+# scummvm-arm64: standalone recipe scummvm-arm64,
 # with patches at /work/patches/. Runs in cores-standalone-scummvm:v1 (archive cores-standalone-scummvm-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -16,10 +16,10 @@ git clone --filter=blob:none --no-checkout https://github.com/FluidSynth/fluidsy
 git -C /tmp/fluidsynth checkout -q 5ecdc4568e45123216c6888892caad07918ef127
 test "$(git -C /tmp/fluidsynth rev-parse 'HEAD^{tree}')" = 6c38f489f295f56db87617b10481bea966683bd0
 mkdir -p "$(dirname /tmp/release-2.26.2.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.26.2.tar.gz /tmp/release-2.26.2.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.26.2.tar.gz /tmp/release-2.26.2.tar.gz
 echo '80c4e6fb32ed753272e2341b4b902eba305048e628556262f1e14dc6e514751c  /tmp/release-2.26.2.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /tmp/release-2.2.0.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL_net/archive/refs/tags/release-2.2.0.tar.gz /tmp/release-2.2.0.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL_net/archive/refs/tags/release-2.2.0.tar.gz /tmp/release-2.2.0.tar.gz
 echo '08d741282c0c22b82ed134f09cd319803132289cae06fb47b5ada2752faf0493  /tmp/release-2.2.0.tar.gz' | sha256sum -c -
 git -C /build/scummvm apply --check /work/patches/scummvm/common-1-cacert-env.patch
 git -C /build/scummvm apply /work/patches/scummvm/common-1-cacert-env.patch

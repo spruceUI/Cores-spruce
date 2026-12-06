@@ -1,4 +1,4 @@
-Re-cut by cores-experimental from christianhaitian/rk3566_core_builds@e76af81 patches/azahar-patch-022-vk-skip-zero-area-renderpasses.patch: the same change,
+Re-cut from christianhaitian/rk3566_core_builds@e76af81 patches/azahar-patch-022-vk-skip-zero-area-renderpasses.patch: the same change,
 regenerated so that git apply takes it (GNU patch applies the original with fuzz after patch 000).
 
 diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp

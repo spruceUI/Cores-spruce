@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# openbor-lns-a30: cores-experimental standalone recipe openbor-lns-a30 (c40801e), as `cores.py standalone script` renders it,
+# openbor-lns-a30: standalone recipe openbor-lns-a30,
 # with patches at /work/patches/. Runs in cores-standalone-armhf:v1 (archive cores-standalone-armhf-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -13,7 +13,7 @@ git -C /src checkout -q 4c8677c2a747b13dbf0e2f9162509ac14a138c9c
 test "$(git -C /src rev-parse 'HEAD^{tree}')" = 4f3feedcafb89a9eda3323b5d2deba78f865db4c
 git -C /src rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /tmp/src_openbor-v1.1.zip)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/steward-fu/website/releases/download/miyoo-a30/src_openbor-v1.1.zip /tmp/src_openbor-v1.1.zip
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/steward-fu/website/releases/download/miyoo-a30/src_openbor-v1.1.zip /tmp/src_openbor-v1.1.zip
 echo '43cf40c56feabcb662b664fdbee94f507bfedcaab9d512bd9297a7e2dde3f11a  /tmp/src_openbor-v1.1.zip' | sha256sum -c -
 cd /src
 set +u +o pipefail

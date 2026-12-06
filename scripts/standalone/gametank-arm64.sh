@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gametank-arm64: cores-experimental standalone recipe gametank-arm64 (9f6b4d3), as `cores.py standalone script` renders it,
+# gametank-arm64: standalone recipe gametank-arm64,
 # with patches at /work/patches/. Runs in cores-standalone-dsperate:v1 (archive cores-standalone-dsperate-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -16,7 +16,7 @@ test "$(git -C /src rev-parse 'HEAD^{tree}')" = a6136ca7825a87b83583132b9d78964a
 git -C /src submodule update --init --recursive --depth 1 -q
 git -C /src rev-parse HEAD > /output/source-commit.txt
 mkdir -p "$(dirname /build/SDL2-2.28.5.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL/releases/download/release-2.28.5/SDL2-2.28.5.tar.gz /build/SDL2-2.28.5.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://github.com/libsdl-org/SDL/releases/download/release-2.28.5/SDL2-2.28.5.tar.gz /build/SDL2-2.28.5.tar.gz
 echo '332cb37d0be20cb9541739c61f79bae5a477427d79ae85e352089afdaf6666e4  /build/SDL2-2.28.5.tar.gz' | sha256sum -c -
 git -C /src apply --check /work/patches/gametank/0001-handheld-menu.patch
 git -C /src apply /work/patches/gametank/0001-handheld-menu.patch

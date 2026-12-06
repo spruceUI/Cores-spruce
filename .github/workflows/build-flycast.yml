@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       core_ref:
-        description: 'armhf core git ref (commit/tag/branch); default: the commit cores-experimental tested, blank for latest. arm64 is always flycast-libretro-t3 (v2.6)'
+        description: 'armhf core git ref (commit/tag/branch); default: the tested commit, blank for latest. arm64 is always flycast-libretro-t3 (v2.6)'
         default: '392a429e8b040b3e5bf6696cb4f984274fc44123'
   workflow_call:
     inputs:
@@ -52,7 +52,7 @@ jobs:
         run: |
           found="$(python3 -c 'import json; r = json.load(open("scripts/standalone/flycast.json"))["flycast-libretro-t3"]; print(r["archive"], r["archive_sha256"])')"
           read -r archive sha <<< "$found"
-          gh release download toolchains -R spruceUI/cores-experimental --pattern "$archive" --dir "$RUNNER_TEMP"
+          gh release download toolchains --pattern "$archive" --dir "$RUNNER_TEMP"
           echo "$sha  $RUNNER_TEMP/$archive" | sha256sum -c -
           image="$(gunzip -c "$RUNNER_TEMP/$archive" | docker load | sed -n 's/^Loaded image\( ID\)\{0,1\}: //p' | tail -1)"
           test -n "$image"
@@ -60,7 +60,7 @@ jobs:
           echo "T3_IMAGE=$image" >> "$GITHUB_ENV"
 
       - name: Build arm64
-        # cores-experimental's flycast-libretro-t3: the core spruce ships (Arm GNU Toolchain 10.3, GLES and Vulkan).
+        # flycast-libretro-t3 (scripts/standalone/): the core spruce ships (Arm GNU Toolchain 10.3, GLES and Vulkan).
         run: |
           mkdir -p output/cores64 output-t3
           docker run --rm -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scummvm-a30: cores-experimental standalone recipe scummvm-a30 (9f6b4d3), as `cores.py standalone script` renders it,
+# scummvm-a30: standalone recipe scummvm-a30,
 # with patches at /work/patches/. Runs in cores-standalone-armhf:v1 (archive cores-standalone-armhf-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -16,13 +16,13 @@ git clone --filter=blob:none --no-checkout https://github.com/divideconcept/Flui
 git -C /tmp/FluidLite checkout -q 4a01cf1c67419e71da971d209f2855bbf4f3bab8
 test "$(git -C /tmp/FluidLite rev-parse 'HEAD^{tree}')" = dc021a2d5af7fc8aec051b369dc63eb759f7853b
 mkdir -p "$(dirname /tmp/libmad-0.15.1b.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.sourceforge.net/mad/libmad-0.15.1b.tar.gz /tmp/libmad-0.15.1b.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.sourceforge.net/mad/libmad-0.15.1b.tar.gz /tmp/libmad-0.15.1b.tar.gz
 echo 'bbfac3ed6bfbc2823d3775ebb931087371e142bb0e9bb1bee51a76a6e0078690  /tmp/libmad-0.15.1b.tar.gz' | sha256sum -c -
 mkdir -p "$(dirname /tmp/libtheora-1.1.1.tar.bz2)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.bz2 /tmp/libtheora-1.1.1.tar.bz2
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.bz2 /tmp/libtheora-1.1.1.tar.bz2
 echo 'b6ae1ee2fa3d42ac489287d3ec34c5885730b1296f0801ae577a35193d3affbc  /tmp/libtheora-1.1.1.tar.bz2' | sha256sum -c -
 mkdir -p "$(dirname /tmp/SDL2_net-2.2.0.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.libsdl.org/projects/SDL_net/release/SDL2_net-2.2.0.tar.gz /tmp/SDL2_net-2.2.0.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.libsdl.org/projects/SDL_net/release/SDL2_net-2.2.0.tar.gz /tmp/SDL2_net-2.2.0.tar.gz
 echo '4e4a891988316271974ff4e9585ed1ef729a123d22c08bd473129179dc857feb  /tmp/SDL2_net-2.2.0.tar.gz' | sha256sum -c -
 git -C /build/scummvm apply --check /work/patches/scummvm/common-1-cacert-env.patch
 git -C /build/scummvm apply /work/patches/scummvm/common-1-cacert-env.patch

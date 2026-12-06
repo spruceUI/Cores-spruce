@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gametank-a30: cores-experimental standalone recipe gametank-a30 (9f6b4d3), as `cores.py standalone script` renders it,
+# gametank-a30: standalone recipe gametank-a30,
 # with patches at /work/patches/. Runs in cores-standalone-armhf:v1 (archive cores-standalone-armhf-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

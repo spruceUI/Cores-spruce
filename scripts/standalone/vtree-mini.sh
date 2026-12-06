@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vtree-mini: cores-experimental standalone recipe vtree-mini (9f6b4d3), as `cores.py standalone script` renders it,
+# vtree-mini: standalone recipe vtree-mini,
 # with patches at /work/patches/. Runs in cores-standalone-miyoomini:v1 (archive cores-standalone-miyoomini-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -24,13 +24,13 @@ git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL_ima
 git -C /tmp/SDL_image_src checkout -q abcf63aa71b4e3ac32120fa9870a6500ddcdcc89
 test "$(git -C /tmp/SDL_image_src rev-parse 'HEAD^{tree}')" = bfc0eb8d1a8d8e5f1b4aa1e4c494655972b3a045
 mkdir -p "$(dirname /opt/spruce-mini-libs/libSDL2-2.0.so.0)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2-2.0.so.0 /opt/spruce-mini-libs/libSDL2-2.0.so.0
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2-2.0.so.0 /opt/spruce-mini-libs/libSDL2-2.0.so.0
 echo 'f55f2f1a092e3f1d99966b82dc3f07372d16b3f8ac2a14a021fb7d291ef71f54  /opt/spruce-mini-libs/libSDL2-2.0.so.0' | sha256sum -c -
 mkdir -p "$(dirname /opt/spruce-mini-libs/libSDL2_ttf-2.0.so.0)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2_ttf-2.0.so.0 /opt/spruce-mini-libs/libSDL2_ttf-2.0.so.0
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2_ttf-2.0.so.0 /opt/spruce-mini-libs/libSDL2_ttf-2.0.so.0
 echo 'b56f3b6ded400854408ff09bd8db0dd9d4e9fcc7300a628a4354277973101da3  /opt/spruce-mini-libs/libSDL2_ttf-2.0.so.0' | sha256sum -c -
 mkdir -p "$(dirname /opt/spruce-mini-libs/libSDL2_image-2.0.so.0)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2_image-2.0.so.0 /opt/spruce-mini-libs/libSDL2_image-2.0.so.0
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://raw.githubusercontent.com/spruceUI/spruceOS/3d270cca68360c16a501f315a12da4a0a902f033/spruce/miyoomini/lib/libSDL2_image-2.0.so.0 /opt/spruce-mini-libs/libSDL2_image-2.0.so.0
 echo '6f46901b2655fbeba738a7e20ed2eca646111035e58472b04ddaad27deef4cb8  /opt/spruce-mini-libs/libSDL2_image-2.0.so.0' | sha256sum -c -
 git -C /build/vtree apply --check /work/patches/vtree/0001-nintendo-button-labels.patch
 git -C /build/vtree apply /work/patches/vtree/0001-nintendo-button-labels.patch

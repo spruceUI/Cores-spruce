@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# yabasanshiro-libretro: cores-experimental standalone recipe yabasanshiro-libretro (f6aaaed), as `cores.py standalone script` renders it,
+# yabasanshiro-libretro: standalone recipe yabasanshiro-libretro,
 # with patches at /work/patches/. Runs in cores-standalone-yabasanshiro-pgo:v2 (archive cores-standalone-yabasanshiro-pgo-v2.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT

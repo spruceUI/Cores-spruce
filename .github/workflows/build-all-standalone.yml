@@ -1,6 +1,6 @@
 name: Build All Standalones
 
-# The standalone emulators and apps spruce ships, each from its cores-experimental recipes
+# The standalone emulators and apps spruce ships, each from its recipes
 # (scripts/standalone/). Build All Cores packages only cores, so these run on their own.
 
 on:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bigpemu: cores-experimental standalone recipe bigpemu (9f6b4d3), as `cores.py standalone script` renders it,
+# bigpemu: standalone recipe bigpemu,
 # with patches at /work/patches/. Runs in cores-standalone-gl4es:v1 (archive cores-standalone-gl4es-v1.tar.gz).
 set -euo pipefail
 trap 'chown -R "$OUTPUT_UID:$OUTPUT_GID" /output' EXIT
@@ -16,7 +16,7 @@ git clone --filter=blob:none --no-checkout https://github.com/spruceUI/BigPEmu-s
 git -C /pkg checkout -q c572022beac5fe1f3bda5fadb982f4e5696b694a
 test "$(git -C /pkg rev-parse 'HEAD^{tree}')" = 560e4257e8021d5ff01f8da8dcf0f98403a87404
 mkdir -p "$(dirname /tmp/bigpemu.tar.gz)"
-PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "cores-experimental"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.richwhitehouse.com/jaguar/builds/BigPEmu_LinuxARM64_v1221.tar.gz /tmp/bigpemu.tar.gz
+PATH=/usr/bin:$PATH python3 -c 'import shutil, sys, urllib.request; request = urllib.request.Request(sys.argv[1], headers={"User-Agent": "Cores-spruce"}); shutil.copyfileobj(urllib.request.urlopen(request), open(sys.argv[2], "wb"))' https://www.richwhitehouse.com/jaguar/builds/BigPEmu_LinuxARM64_v1221.tar.gz /tmp/bigpemu.tar.gz
 echo 'a73cb33b27cf1178e487c9eb5b784bdcaac2209fe92a8ed85d3905d52a37a7e4  /tmp/bigpemu.tar.gz' | sha256sum -c -
 cd /build/gl4es
 set +u +o pipefail
