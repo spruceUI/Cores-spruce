@@ -6,14 +6,25 @@ on:
       core_ref:
         description: 'Core git ref (commit/tag/branch); default: the tested commit, blank for latest'
         default: 'f0d4a0118a9733a1f10bce5a4ac772c474f9300d'
+      pr_to_spruce:
+        description: 'Open a PR with changed components in spruceOS'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
+      pr_to_spruce:
+        type: boolean
+        default: false
       use_latest:
         type: boolean
         default: false
       core_ref:
         type: string
         default: 'f0d4a0118a9733a1f10bce5a4ac772c474f9300d'
+
+    secrets:
+      SPRUCEOS_TOKEN:
+        required: false
 
 permissions:
   contents: write
@@ -106,3 +117,8 @@ jobs:
             echo "::error::No builds succeeded for picodrive"
             exit 1
           fi
+      - name: Open PR for changed spruceOS components
+        if: success() && inputs.pr_to_spruce
+        env:
+          SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+        run: bash scripts/pr-to-spruce.sh output

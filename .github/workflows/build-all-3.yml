@@ -22,113 +22,159 @@ jobs:
     uses: ./.github/workflows/build-azahar.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqgba:
     uses: ./.github/workflows/build-arqgba.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqn64:
     uses: ./.github/workflows/build-arqn64.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqnes:
     uses: ./.github/workflows/build-arqnes.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqnes_arcade:
     uses: ./.github/workflows/build-arqnes_arcade.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqsnes:
     uses: ./.github/workflows/build-arqsnes.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqpsx:
     uses: ./.github/workflows/build-arqpsx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqsat:
     uses: ./.github/workflows/build-arqsat.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqatr:
     uses: ./.github/workflows/build-arqatr.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arqgen:
     uses: ./.github/workflows/build-arqgen.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_dsperate:
     uses: ./.github/workflows/build-dsperate.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_fake08:
     uses: ./.github/workflows/build-fake08.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_freej2me_plus:
     uses: ./.github/workflows/build-freej2me_plus.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gloopy:
     uses: ./.github/workflows/build-gloopy.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gamate:
     uses: ./.github/workflows/build-gamate.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gametank:
     uses: ./.github/workflows/build-gametank.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_km_duckswanstation_xtreme_amped:
     uses: ./.github/workflows/build-km_duckswanstation_xtreme_amped.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_km_parallel_n64_xtreme_amped_turbo:
     uses: ./.github/workflows/build-km_parallel_n64_xtreme_amped_turbo.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_km_vjag_xtreme_amped:
     uses: ./.github/workflows/build-km_vjag_xtreme_amped.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_lcd:
     uses: ./.github/workflows/build-lcd.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_pokedaisy:
     uses: ./.github/workflows/build-pokedaisy.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_superwhizkid:
     uses: ./.github/workflows/build-superwhizkid.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_yabadabadoo:
     uses: ./.github/workflows/build-yabadabadoo.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}

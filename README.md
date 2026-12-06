@@ -16,6 +16,7 @@ Build bot for libretro cores targeting spruceOS handheld devices. Builds 32-bit 
 - Each core has its own GitHub Actions workflow — trigger individually or use **Build All Cores** to build everything in parallel
 - Output: one zip per core containing `cores/` (armhf), `cores64/` (arm64), and a `.info` metadata file
 - Built cores are uploaded to the `beta-{branch}` release
+- Core workflows have a `pr_to_spruce` input. When enabled, changed `.so` and `.info` files are proposed to `spruceUI/spruceOS` on `Development` under `RetroArch/.retroarch/{cores,cores64,info}`; no PR is created when the build matches the existing files
 - Some workflows default `core_ref` to a tested commit, built with its flags and patches (`patches/<core>/`); a blank `core_ref` builds upstream's latest
 - [BUILD-MANIFEST.yml](BUILD-MANIFEST.yml) lists pinned commit and fixed-recipe workflows alongside workflows that default to upstream latest
 
@@ -31,6 +32,8 @@ Build bot for libretro cores targeting spruceOS handheld devices. Builds 32-bit 
    (checked by sha256). `check.py` checks the libraries each build needs and compares its files with what spruce
    ships. The zip holds the files at their card paths. `azahar` and `yabasanshiro` are cores built the same
    way, and are part of Build All Cores.
+
+To enable `pr_to_spruce`, add a repository Actions secret named `SPRUCEOS_TOKEN` with permission to push branches and open pull requests in `spruceUI/spruceOS`. The input defaults to `false` for the first two core batches and `true` for the custom third batch.
 
 ## What the recipes ship
 

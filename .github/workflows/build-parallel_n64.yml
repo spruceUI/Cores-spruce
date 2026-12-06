@@ -6,14 +6,25 @@ on:
       core_ref:
         description: 'Core git ref (commit/tag/branch); default: the tested commit, blank for latest'
         default: '00c6c9df91d2c2daaae615cefad7911be556fbfa'
+      pr_to_spruce:
+        description: 'Open a PR with changed components in spruceOS'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
+      pr_to_spruce:
+        type: boolean
+        default: false
       use_latest:
         type: boolean
         default: false
       core_ref:
         type: string
         default: '00c6c9df91d2c2daaae615cefad7911be556fbfa'
+
+    secrets:
+      SPRUCEOS_TOKEN:
+        required: false
 
 permissions:
   contents: write
@@ -87,3 +98,8 @@ jobs:
             echo "::error::No builds succeeded for parallel_n64"
             exit 1
           fi
+      - name: Open PR for changed spruceOS components
+        if: success() && inputs.pr_to_spruce
+        env:
+          SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+        run: bash scripts/pr-to-spruce.sh output

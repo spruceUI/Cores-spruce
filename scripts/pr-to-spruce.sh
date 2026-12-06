@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${SPRUCEOS_TOKEN:-}" ]]; then
+  echo "::error::pr_to_spruce is enabled, but the SPRUCEOS_TOKEN repository secret is not configured"
+  exit 1
+fi
+
+source_dirs=("$@")
+if [[ ${#source_dirs[@]} -eq 0 ]]; then
+  echo "::error::No build output directories were provided"
+  exit 1
+fi
+
+git clone --depth 1 --branch Development https://github.com/spruceUI/spruceOS.git spruceOS
+cd spruceOS
+for directory in cores cores64 info; do
+  mkdir -p "RetroArch/.retroarch/$directory"
+done
+
+copied=0
+for source_dir in "${source_dirs[@]}"; do
+  [[ -d "$GITHUB_WORKSPACE/$source_dir" ]] || continue
+  while IFS= read -r -d '' file; do
+    relative=${file#"$GITHUB_WORKSPACE/$source_dir"/}
+    case "/$relative" in
+      */cores/*) component=cores ;;
+      */cores64/*) component=cores64 ;;
+      */info/*) component=info ;;
+      *) continue ;;
+    esac
+    filename=${relative##*/}
+    case "$component:$filename" in
+      cores:*.so|cores64:*.so|info:*.info) ;;
+      *) continue ;;
+    esac
+    target="RetroArch/.retroarch/$component/$filename"
+    if ! cmp -s "$file" "$target" 2>/dev/null; then
+      cp "$file" "$target"
+      copied=$((copied + 1))
+    fi
+  done < <(find "$GITHUB_WORKSPACE/$source_dir" -type f -print0)
+done
+
+if [[ "$copied" -eq 0 ]]; then
+  echo "No new core components differ from spruceOS Development; skipping PR."
+  exit 0
+fi
+
+git config user.name "github-actions[bot]"
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+git add RetroArch/.retroarch/cores RetroArch/.retroarch/cores64 RetroArch/.retroarch/info
+if git diff --cached --quiet; then
+  echo "No component changes to propose; skipping PR."
+  exit 0
+fi
+
+branch="cores-spruce/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+git checkout -b "$branch"
+git commit -m "Update libretro core build components"
+export GH_TOKEN="$SPRUCEOS_TOKEN"
+gh auth setup-git --hostname github.com
+git push origin "$branch"
+gh pr create \
+  --repo spruceUI/spruceOS \
+  --base Development \
+  --head "$branch" \
+  --title "Update libretro core build components" \
+  --body "Updates core libraries and metadata from [${GITHUB_REPOSITORY}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}) build run ${GITHUB_RUN_ID}."

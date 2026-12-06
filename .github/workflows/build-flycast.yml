@@ -6,14 +6,25 @@ on:
       core_ref:
         description: 'armhf core git ref (commit/tag/branch); default: the tested commit, blank for latest. arm64 is always flycast-libretro-t3 (v2.6)'
         default: '392a429e8b040b3e5bf6696cb4f984274fc44123'
+      pr_to_spruce:
+        description: 'Open a PR with changed components in spruceOS'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
+      pr_to_spruce:
+        type: boolean
+        default: false
       use_latest:
         type: boolean
         default: false
       core_ref:
         type: string
         default: '392a429e8b040b3e5bf6696cb4f984274fc44123'
+
+    secrets:
+      SPRUCEOS_TOKEN:
+        required: false
 
 permissions:
   contents: write
@@ -118,3 +129,8 @@ jobs:
             echo "::error::No builds succeeded for flycast"
             exit 1
           fi
+      - name: Open PR for changed spruceOS components
+        if: success() && inputs.pr_to_spruce
+        env:
+          SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+        run: bash scripts/pr-to-spruce.sh output

@@ -21,229 +21,321 @@ jobs:
     uses: ./.github/workflows/build-2048.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_81:
     uses: ./.github/workflows/build-81.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_a5200:
     uses: ./.github/workflows/build-a5200.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_ardens:
     uses: ./.github/workflows/build-ardens.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_arduous:
     uses: ./.github/workflows/build-arduous.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_atari800:
     uses: ./.github/workflows/build-atari800.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_bk:
     uses: ./.github/workflows/build-bk.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_bluemsx:
     uses: ./.github/workflows/build-bluemsx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_cap32:
     uses: ./.github/workflows/build-cap32.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_chailove:
     uses: ./.github/workflows/build-chailove.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_chimerasnes:
     uses: ./.github/workflows/build-chimerasnes.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_crocods:
     uses: ./.github/workflows/build-crocods.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_daphne:
     uses: ./.github/workflows/build-daphne.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_dosbox_pure:
     uses: ./.github/workflows/build-dosbox_pure.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_easyrpg:
     uses: ./.github/workflows/build-easyrpg.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_ecwolf:
     uses: ./.github/workflows/build-ecwolf.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_fbalpha2012:
     uses: ./.github/workflows/build-fbalpha2012.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_fbneo:
     uses: ./.github/workflows/build-fbneo.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_fceumm:
     uses: ./.github/workflows/build-fceumm.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_ffmpeg:
     uses: ./.github/workflows/build-ffmpeg.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_flycast:
     uses: ./.github/workflows/build-flycast.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_fmsx:
     uses: ./.github/workflows/build-fmsx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_freechaf:
     uses: ./.github/workflows/build-freechaf.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_freeintv:
     uses: ./.github/workflows/build-freeintv.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_frodo:
     uses: ./.github/workflows/build-frodo.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_fuse:
     uses: ./.github/workflows/build-fuse.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gambatte:
     uses: ./.github/workflows/build-gambatte.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gearcoleco:
     uses: ./.github/workflows/build-gearcoleco.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gearsystem:
     uses: ./.github/workflows/build-gearsystem.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_genesis_plus_gx:
     uses: ./.github/workflows/build-genesis_plus_gx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_genesis_plus_gx_wide:
     uses: ./.github/workflows/build-genesis_plus_gx_wide.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gme:
     uses: ./.github/workflows/build-gme.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gpsp:
     uses: ./.github/workflows/build-gpsp.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_gw:
     uses: ./.github/workflows/build-gw.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_handy:
     uses: ./.github/workflows/build-handy.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_hatari:
     uses: ./.github/workflows/build-hatari.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_lowresnx:
     uses: ./.github/workflows/build-lowresnx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_lutro:
     uses: ./.github/workflows/build-lutro.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mame2003_plus:
     uses: ./.github/workflows/build-mame2003_plus.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_lynx:
     uses: ./.github/workflows/build-mednafen_lynx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_ngp:
     uses: ./.github/workflows/build-mednafen_ngp.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_pce_fast:
     uses: ./.github/workflows/build-mednafen_pce_fast.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_pcfx:
     uses: ./.github/workflows/build-mednafen_pcfx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_supafaust:
     uses: ./.github/workflows/build-mednafen_supafaust.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_supergrafx:
     uses: ./.github/workflows/build-mednafen_supergrafx.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
   core_mednafen_vb:
     uses: ./.github/workflows/build-mednafen_vb.yml
     with:
       use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
