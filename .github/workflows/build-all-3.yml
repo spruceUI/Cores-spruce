@@ -62,6 +62,9 @@ jobs:
   core_km_vjag_xtreme_amped:
     uses: ./.github/workflows/build-km_vjag_xtreme_amped.yml
 
+  core_lcd:
+    uses: ./.github/workflows/build-lcd.yml
+
   core_superwhizkid:
     uses: ./.github/workflows/build-superwhizkid.yml
 
