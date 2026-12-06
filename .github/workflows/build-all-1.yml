@@ -89,9 +89,6 @@ jobs:
   core_gambatte:
     uses: ./.github/workflows/build-gambatte.yml
 
-  core_gearboy:
-    uses: ./.github/workflows/build-gearboy.yml
-
   core_gearcoleco:
     uses: ./.github/workflows/build-gearcoleco.yml
 
