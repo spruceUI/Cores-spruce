@@ -97,7 +97,8 @@ mkdir icu-target && (cd icu-target && ../icu/source/configure --host="$HOST" --p
   --with-cross-build="$W/icu-host" "${ICU_ARGS[@]}" --enable-static --disable-shared \
   CFLAGS="-O2 -fPIC" CXXFLAGS="-O2 -fPIC" && make -j"$(nproc)" && make install)
 
-# EasyRPG Player at the pinned commit, with the patch that pins the liblcf it clones.
+# EasyRPG Player and its liblcf submodule. Stable builds pin liblcf with the patch below;
+# latest builds use the latest liblcf submodule revision.
 git init -q player && git -C player remote add origin https://github.com/EasyRPG/Player.git
 if [ -n "$REF" ]; then git -C player fetch -q --depth 1 origin "$REF"; else git -C player fetch -q --depth 1 origin HEAD; fi
 git -C player checkout -q --detach FETCH_HEAD
@@ -105,9 +106,9 @@ if [ "${USE_LATEST:-false}" = true ]; then
   git -C player submodule update -q --remote --init --recursive
 else
   git -C player submodule update -q --init --recursive
+  git -C player apply --reverse --check "$HERE/patches/easyrpg/liblcf-pinned-clone.patch" 2>/dev/null ||
+    git -C player apply "$HERE/patches/easyrpg/liblcf-pinned-clone.patch"
 fi
-git -C player apply --reverse --check "$HERE/patches/easyrpg/liblcf-pinned-clone.patch" 2>/dev/null ||
-  git -C player apply "$HERE/patches/easyrpg/liblcf-pinned-clone.patch"
 EXTRA=(-DCMAKE_PREFIX_PATH="$PREFIX")
 if [ "$ARCH" = armhf ]; then
   # libpng from the sysroot, and GCC 13's libstdc++ linked in and hidden, as the shipped armhf core is.
