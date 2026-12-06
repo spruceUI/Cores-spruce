@@ -104,7 +104,7 @@ jobs:
                 > /etc/apt/sources.list.d/armhf.list
               apt-get update
               apt-get install -y --no-install-recommends autoconf libogg-dev:armhf libflac-dev:armhf
-              curl -fsSL https://www.mpg123.de/download/mpg123-1.32.5.tar.bz2 -o /tmp/mpg123.tar.bz2
+              wget -q https://www.mpg123.de/download/mpg123-1.32.5.tar.bz2 -O /tmp/mpg123.tar.bz2
               tar -xjf /tmp/mpg123.tar.bz2 -C /tmp
               mkdir -p /tmp/mpg123-static
               (cd /tmp/mpg123-1.32.5 && \
