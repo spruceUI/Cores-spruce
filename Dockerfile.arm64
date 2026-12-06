@@ -18,6 +18,8 @@ RUN dpkg --add-architecture arm64 && \
     zip \
     curl \
     zlib1g-dev:arm64 \
+    libflac-dev:arm64 \
+    libmpg123-dev:arm64 \
     libgl-dev:arm64 \
     libgles2-mesa-dev:arm64 \
     && rm -rf /var/lib/apt/lists/*

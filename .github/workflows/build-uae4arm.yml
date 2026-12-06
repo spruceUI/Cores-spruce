@@ -59,8 +59,11 @@ jobs:
                 git -C libretro-uae4arm checkout --detach FETCH_HEAD
                 git -C libretro-uae4arm submodule update --init --recursive
               fi
+              apt-get update
+              apt-get install -y --no-install-recommends libflac-dev:arm64 libmpg123-dev:arm64
               make -C libretro-uae4arm -f Makefile.libretro platform=unix_aarch64 -j"$(nproc)" \
-                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" CAPS=
+                CC="$HOST_CC-gcc" CXX="$HOST_CC-g++" CAPS="" \
+                LDFLAGS="-lz -lpthread -lFLAC -lmpg123 -ldl -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
               cp libretro-uae4arm/uae4arm_libretro.so /output/cores64/
             '
       - name: Build armhf
