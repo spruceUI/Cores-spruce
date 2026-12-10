@@ -25,6 +25,55 @@ jobs:
     secrets:
       SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
+  core_arqmdl:
+    uses: ./.github/workflows/build-arqmdl.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqjag:
+    uses: ./.github/workflows/build-arqjag.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqneo:
+    uses: ./.github/workflows/build-arqneo.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqdc:
+    uses: ./.github/workflows/build-arqdc.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqnds:
+    uses: ./.github/workflows/build-arqnds.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqmos:
+    uses: ./.github/workflows/build-arqmos.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqclsc:
+    uses: ./.github/workflows/build-arqclsc.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
   core_arqgba:
     uses: ./.github/workflows/build-arqgba.yml
     with:
