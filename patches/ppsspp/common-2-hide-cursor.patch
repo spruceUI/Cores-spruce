@@ -1,7 +1,9 @@
 diff --git a/SDL/SDLMain.cpp b/SDL/SDLMain.cpp
 --- a/SDL/SDLMain.cpp
 +++ b/SDL/SDLMain.cpp
-@@ -1,22 +1,3 @@
+@@ -2051,26 +2051,7 @@
+ }
+ 
  void UpdateSDLCursor() {
 -#if !defined(MOBILE_DEVICE)
 -	lastUIState = GetUIState();
@@ -25,3 +27,5 @@ diff --git a/SDL/SDLMain.cpp b/SDL/SDLMain.cpp
 -#endif
 +	SDL_HideCursor();
  }
+ 
+ #ifdef _WIN32
