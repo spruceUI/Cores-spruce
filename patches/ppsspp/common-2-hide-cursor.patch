@@ -1,35 +1,27 @@
-Generated from spruceUI/PPSSPP-spruce@c1c560e:patches/common/hide-cursor.py against hrydgard/ppsspp
-d357e6a32934 (v1.20.3) with common patches 1-1 applied (2026-10-12). Apply in order.
-
 diff --git a/SDL/SDLMain.cpp b/SDL/SDLMain.cpp
-index 704af37..946b692 100644
 --- a/SDL/SDLMain.cpp
 +++ b/SDL/SDLMain.cpp
-@@ -1337,15 +1337,7 @@ void UpdateTextFocus() {
- }
- 
+@@ -1,22 +1,3 @@
  void UpdateSDLCursor() {
 -#if !defined(MOBILE_DEVICE)
--	if (lastUIState != GetUIState()) {
--		lastUIState = GetUIState();
--		if (lastUIState == UISTATE_INGAME && g_Config.bFullScreen && !g_Config.bShowTouchControls)
--			SDL_ShowCursor(SDL_DISABLE);
--		if (lastUIState != UISTATE_INGAME || !g_Config.bFullScreen)
--			SDL_ShowCursor(SDL_ENABLE);
+-	lastUIState = GetUIState();
+-
+-	// In fullscreen while in-game, the cursor auto-hides once the mouse has been still for a
+-	// moment, and comes back as soon as it's moved again. Same idea as the Windows version.
+-	// While a button is held the user is interacting, so keep it visible.
+-	const bool buttonDown = (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0;
+-	const bool autoHide = g_Config.bFullScreen && lastUIState == UISTATE_INGAME && !buttonDown;
+-	const bool visible = !autoHide || time_now_d() - g_lastCursorMoveTime < CURSOR_HIDE_DELAY;
+-
+-	static bool cursorVisible = true;
+-	if (visible != cursorVisible) {
+-		cursorVisible = visible;
+-		if (visible) {
+-			SDL_ShowCursor();
+-		} else {
+-			SDL_HideCursor();
+-		}
 -	}
 -#endif
-+	SDL_ShowCursor(SDL_DISABLE);
++	SDL_HideCursor();
  }
- 
- static int printUsage(const char *progname)
-@@ -1749,9 +1741,7 @@ int main(int argc, char *argv[]) {
- 	// OK, we have a valid graphics backend selected. Let's clear the failures.
- 	g_Config.sFailedGPUBackends.clear();
- 
--#ifdef MOBILE_DEVICE
--	SDL_ShowCursor(SDL_DISABLE);
--#endif
-+SDL_ShowCursor(SDL_DISABLE);
- 
- 	// Avoid the IME popup when holding keys. This doesn't affect all versions of SDL.
- 	// Note: We re-enable it in text input fields! This is necessary otherwise we don't receive

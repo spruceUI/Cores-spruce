@@ -13,8 +13,6 @@ git clone --filter=blob:none --no-checkout https://github.com/hrydgard/ppsspp.gi
 checkout_source /build/ppsspp v2.0 -
 update_submodules /build/ppsspp --depth 1 -q
 git -C /build/ppsspp rev-parse HEAD > /output/source-commit.txt
-git -C /build/ppsspp apply --check /work/patches/ppsspp/common-1-fullscreen.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/common-1-fullscreen.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-2-hide-cursor.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/common-2-hide-cursor.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-3-no-mute-secondary.patch
