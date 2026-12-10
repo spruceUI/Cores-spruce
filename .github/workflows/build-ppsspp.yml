@@ -1,6 +1,6 @@
 name: Build PPSSPP
 
-# PPSSPP v1.20.3 standalone for Emu/PSP, one build per device family. Each build runs its recipe
+# PPSSPP v2.0 standalone for Emu/PSP, one build per device family. Each build runs its recipe
 # (scripts/standalone/) in its image from this repo's toolchains release.
 
 on:

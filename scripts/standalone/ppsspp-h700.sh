@@ -10,7 +10,7 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=aarch64-linux-gnu SOURCE=/build/ppsspp BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/hrydgard/ppsspp.git /build/ppsspp
-checkout_source /build/ppsspp d357e6a32934800d3d80b49f910a603e1b069751 398ebc8529b78bb1773dafdca7bb7ab6e97dc5ec
+checkout_source /build/ppsspp v2.0 -
 update_submodules /build/ppsspp --depth 1 -q
 git -C /build/ppsspp rev-parse HEAD > /output/source-commit.txt
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-1-fullscreen.patch

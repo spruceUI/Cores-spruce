@@ -7,7 +7,9 @@ checkout_source() {
     git -C "$repo" checkout -q --detach "$latest_ref"
   else
     git -C "$repo" checkout -q "$pinned_commit"
-    test "$(git -C "$repo" rev-parse 'HEAD^{tree}')" = "$pinned_tree"
+    if [[ "$pinned_tree" != "-" ]]; then
+      test "$(git -C "$repo" rev-parse 'HEAD^{tree}')" = "$pinned_tree"
+    fi
   fi
 }
 
