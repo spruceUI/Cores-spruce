@@ -68,6 +68,11 @@ jobs:
             git -C arqsat checkout "$REF"
           fi
           git -C arqsat submodule update --init --recursive
+          # Wait for each rendering job; JobState is an array of atomic values.
+          patch_file="$GITHUB_WORKSPACE/patches/arqsat/wait-idle-jobs.patch"
+          if ! git -C arqsat apply --reverse --check "$patch_file" 2>/dev/null; then
+            git -C arqsat apply "$patch_file"
+          fi
           mkdir -p output/cores64 output/info
           cp arqsat/libretro/arq_sat_libretro.info output/info/
 
