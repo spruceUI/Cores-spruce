@@ -48,7 +48,7 @@ jobs:
           mkdir -p output
           docker run --rm -e USE_LATEST="${{ inputs.use_latest }}" -e OUTPUT_UID="$(id -u)" -e OUTPUT_GID="$(id -g)" \
             -v "$GITHUB_WORKSPACE:/work:ro" -v "$GITHUB_WORKSPACE/output:/output" "$IMAGE" \
-            bash -l "/work/scripts/standalone/$RECIPE.sh"
+            bash -lc 'set -e; case "$1" in ppsspp-flip|ppsspp-darkmoss3566|ppsspp-darkmoss3326) bash /work/scripts/standalone/build-sdl3-flip.sh ;; esac; exec bash -l "/work/scripts/standalone/$1.sh"' _ "$RECIPE"
 
       - name: Check and lay out the card files
         run: python3 scripts/standalone/check.py "$MANIFEST" "$RECIPE" output card
