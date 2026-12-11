@@ -1,0 +1,311 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index eb286ca..04d9920 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -362,6 +362,7 @@ dep_option(SDL_RENDER_D3D12        "Enable the Direct3D 12 render driver" ON "SD
+ dep_option(SDL_RENDER_METAL        "Enable the Metal render driver" ON "SDL_RENDER;APPLE" OFF)
+ dep_option(SDL_RENDER_GPU          "Enable the SDL_GPU render driver" ON "SDL_RENDER;SDL_GPU" OFF)
+ dep_option(SDL_VIVANTE             "Use Vivante EGL video driver" ON "${UNIX_SYS};SDL_CPU_ARM32" OFF)
++dep_option(SDL_MALI_FBDEV          "Use Mali fbdev EGL video driver" OFF "SDL_VIDEO;UNIX_SYS;SDL_OPENGLES" OFF)
+ dep_option(SDL_VULKAN              "Enable Vulkan support" ON "SDL_VIDEO;ANDROID OR APPLE OR LINUX OR FREEBSD OR OPENBSD OR WINDOWS" OFF)
+ dep_option(SDL_RENDER_VULKAN       "Enable the Vulkan render driver" ON "SDL_RENDER;SDL_VULKAN" OFF)
+ dep_option(SDL_METAL               "Enable Metal support" ON "APPLE" OFF)
+@@ -1844,6 +1845,14 @@ elseif(UNIX AND NOT APPLE AND NOT RISCOS AND NOT HAIKU)
+     CheckWayland()
+     CheckOpenVR()
+     CheckVivante()
++    if(SDL_MALI_FBDEV)
++      if(NOT HAVE_OPENGL_EGL)
++        message(FATAL_ERROR "SDL_MALI_FBDEV needs EGL")
++      endif()
++      set(HAVE_SDL_VIDEO TRUE)
++      sdl_glob_sources("${SDL3_SOURCE_DIR}/src/video/mali-fbdev/*.c")
++      set(SDL_VIDEO_DRIVER_MALI 1)
++    endif()
+     CheckVulkan()
+     CheckQNXScreen()
+   endif()
+diff --git a/include/build_config/SDL_build_config.h.cmake b/include/build_config/SDL_build_config.h.cmake
+index d7bb97b..c42e9b1 100644
+--- a/include/build_config/SDL_build_config.h.cmake
++++ b/include/build_config/SDL_build_config.h.cmake
+@@ -416,6 +416,7 @@
+ #cmakedefine SDL_VIDEO_DRIVER_RPI 1
+ #cmakedefine SDL_VIDEO_DRIVER_UIKIT 1
+ #cmakedefine SDL_VIDEO_DRIVER_VITA 1
++#cmakedefine SDL_VIDEO_DRIVER_MALI 1
+ #cmakedefine SDL_VIDEO_DRIVER_VIVANTE 1
+ #cmakedefine SDL_VIDEO_DRIVER_VIVANTE_VDK 1
+ #cmakedefine SDL_VIDEO_DRIVER_OPENVR 1
+diff --git a/src/video/SDL_sysvideo.h b/src/video/SDL_sysvideo.h
+index 7f4801a..621ff36 100644
+--- a/src/video/SDL_sysvideo.h
++++ b/src/video/SDL_sysvideo.h
+@@ -552,6 +552,7 @@ extern VideoBootStrap DUMMY_evdev_bootstrap;
+ extern VideoBootStrap Wayland_preferred_bootstrap;
+ extern VideoBootStrap Wayland_bootstrap;
+ extern VideoBootStrap VIVANTE_bootstrap;
++extern VideoBootStrap MALI_bootstrap;
+ extern VideoBootStrap Emscripten_bootstrap;
+ extern VideoBootStrap OFFSCREEN_bootstrap;
+ extern VideoBootStrap QNX_bootstrap;
+diff --git a/src/video/SDL_video.c b/src/video/SDL_video.c
+index 1e24993..cb07174 100644
+--- a/src/video/SDL_video.c
++++ b/src/video/SDL_video.c
+@@ -104,6 +104,9 @@ static VideoBootStrap *bootstrap[] = {
+ #ifdef SDL_VIDEO_DRIVER_VIVANTE
+     &VIVANTE_bootstrap,
+ #endif
++#ifdef SDL_VIDEO_DRIVER_MALI
++    &MALI_bootstrap,
++#endif
+ #ifdef SDL_VIDEO_DRIVER_WINDOWS
+     &WINDOWS_bootstrap,
+ #endif
+diff --git a/src/video/mali-fbdev/SDL_malivideo.c b/src/video/mali-fbdev/SDL_malivideo.c
+new file mode 100644
+index 0000000..0037312
+--- /dev/null
++++ b/src/video/mali-fbdev/SDL_malivideo.c
+@@ -0,0 +1,208 @@
++/*
++  Mali fbdev EGL video driver for SDL3.
++  Same licence as SDL (zlib).
++*/
++#include "SDL_internal.h"
++
++#ifdef SDL_VIDEO_DRIVER_MALI
++
++#include <fcntl.h>
++#include <linux/fb.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++
++#include "../SDL_sysvideo.h"
++#include "../../events/SDL_events_c.h"
++#include "../../events/SDL_keyboard_c.h"
++#include "../../events/SDL_mouse_c.h"
++
++#ifdef SDL_INPUT_LINUXEV
++#include "../../core/linux/SDL_evdev.h"
++#endif
++
++#include "SDL_malivideo.h"
++
++#define MALI_FB_DEVICE "/dev/fb0"
++
++static bool MALI_ReadPanel(SDL_DisplayMode *mode)
++{
++    struct fb_var_screeninfo vinfo;
++    int fd = open(MALI_FB_DEVICE, O_RDONLY | O_CLOEXEC);
++    if (fd < 0) {
++        return SDL_SetError("mali: can't open " MALI_FB_DEVICE);
++    }
++    SDL_zero(vinfo);
++    if (ioctl(fd, FBIOGET_VSCREENINFO, &vinfo) < 0 || vinfo.xres == 0 || vinfo.yres == 0) {
++        close(fd);
++        return SDL_SetError("mali: can't read the panel size from " MALI_FB_DEVICE);
++    }
++    close(fd);
++
++    SDL_zerop(mode);
++    mode->w = (int)vinfo.xres;
++    mode->h = (int)vinfo.yres;
++    mode->format = (vinfo.bits_per_pixel == 16) ? SDL_PIXELFORMAT_RGB565 : SDL_PIXELFORMAT_ARGB8888;
++    mode->refresh_rate = 60.0f;
++    if (vinfo.pixclock > 0) {
++        Uint64 htotal = (Uint64)vinfo.left_margin + vinfo.xres + vinfo.right_margin + vinfo.hsync_len;
++        Uint64 vtotal = (Uint64)vinfo.upper_margin + vinfo.yres + vinfo.lower_margin + vinfo.vsync_len;
++        double rate = 1e12 / ((double)vinfo.pixclock * (double)htotal * (double)vtotal);
++        if (rate >= 20.0 && rate <= 240.0) {
++            mode->refresh_rate = (float)rate;
++        }
++    }
++    return true;
++}
++
++static bool MALI_VideoInit(SDL_VideoDevice *_this)
++{
++    SDL_DisplayMode mode;
++
++    if (!MALI_ReadPanel(&mode)) {
++        return false;
++    }
++    if (SDL_AddBasicVideoDisplay(&mode) == 0) {
++        return false;
++    }
++#ifdef SDL_INPUT_LINUXEV
++    if (!SDL_EVDEV_Init()) {
++        return false;
++    }
++#endif
++    return true;
++}
++
++static void MALI_VideoQuit(SDL_VideoDevice *_this)
++{
++#ifdef SDL_INPUT_LINUXEV
++    SDL_EVDEV_Quit();
++#endif
++}
++
++static bool MALI_GLES_LoadLibrary(SDL_VideoDevice *_this, const char *path)
++{
++    return SDL_EGL_LoadLibrary(_this, path, EGL_DEFAULT_DISPLAY, 0);
++}
++
++static SDL_EGL_CreateContext_impl(MALI)
++static SDL_EGL_SwapWindow_impl(MALI)
++static SDL_EGL_MakeCurrent_impl(MALI)
++
++static bool MALI_CreateWindow(SDL_VideoDevice *_this, SDL_Window *window, SDL_PropertiesID create_props)
++{
++    SDL_VideoDisplay *display = SDL_GetVideoDisplayForWindow(window);
++    SDL_WindowData *data;
++
++    if (_this->windows && _this->windows != window) {
++        return SDL_SetError("mali: only one window");
++    }
++
++    data = (SDL_WindowData *)SDL_calloc(1, sizeof(SDL_WindowData));
++    if (!data) {
++        return false;
++    }
++    data->egl_surface = EGL_NO_SURFACE;
++    window->internal = data;
++
++    // The surface is the panel.
++    window->x = 0;
++    window->y = 0;
++    window->w = display->desktop_mode.w;
++    window->h = display->desktop_mode.h;
++    window->flags |= SDL_WINDOW_OPENGL;
++
++    data->native_window.width = (unsigned short)window->w;
++    data->native_window.height = (unsigned short)window->h;
++
++    if (!_this->egl_data && !SDL_GL_LoadLibrary(NULL)) {
++        return false;
++    }
++    data->egl_surface = SDL_EGL_CreateSurface(_this, window, (NativeWindowType)(uintptr_t)&data->native_window);
++    if (data->egl_surface == EGL_NO_SURFACE) {
++        return SDL_SetError("mali: can't create the EGL surface");
++    }
++
++    SDL_SetMouseFocus(window);
++    SDL_SetKeyboardFocus(window);
++    return true;
++}
++
++static void MALI_DestroyWindow(SDL_VideoDevice *_this, SDL_Window *window)
++{
++    SDL_WindowData *data = window->internal;
++
++    if (data) {
++        if (data->egl_surface != EGL_NO_SURFACE) {
++            SDL_EGL_MakeCurrent(_this, EGL_NO_SURFACE, NULL);
++            SDL_EGL_DestroySurface(_this, data->egl_surface);
++        }
++        SDL_free(data);
++    }
++    window->internal = NULL;
++}
++
++static SDL_FullscreenResult MALI_SetWindowFullscreen(SDL_VideoDevice *_this, SDL_Window *window, SDL_VideoDisplay *display, SDL_FullscreenOp fullscreen)
++{
++    return SDL_FULLSCREEN_SUCCEEDED;
++}
++
++static void MALI_SetWindowSize(SDL_VideoDevice *_this, SDL_Window *window)
++{
++}
++
++static void MALI_PumpEvents(SDL_VideoDevice *_this)
++{
++#ifdef SDL_INPUT_LINUXEV
++    SDL_EVDEV_Poll();
++#endif
++}
++
++static void MALI_Destroy(SDL_VideoDevice *device)
++{
++    SDL_free(device);
++}
++
++static SDL_VideoDevice *MALI_Create(void)
++{
++    SDL_VideoDevice *device;
++
++    if (access(MALI_FB_DEVICE, R_OK) != 0) {
++        return NULL;
++    }
++
++    device = (SDL_VideoDevice *)SDL_calloc(1, sizeof(SDL_VideoDevice));
++    if (!device) {
++        return NULL;
++    }
++
++    device->free = MALI_Destroy;
++    device->VideoInit = MALI_VideoInit;
++    device->VideoQuit = MALI_VideoQuit;
++    device->CreateSDLWindow = MALI_CreateWindow;
++    device->DestroyWindow = MALI_DestroyWindow;
++    device->SetWindowFullscreen = MALI_SetWindowFullscreen;
++    device->SetWindowSize = MALI_SetWindowSize;
++    device->PumpEvents = MALI_PumpEvents;
++
++    device->GL_LoadLibrary = MALI_GLES_LoadLibrary;
++    device->GL_GetProcAddress = SDL_EGL_GetProcAddressInternal;
++    device->GL_UnloadLibrary = SDL_EGL_UnloadLibrary;
++    device->GL_CreateContext = MALI_GLES_CreateContext;
++    device->GL_MakeCurrent = MALI_GLES_MakeCurrent;
++    device->GL_SetSwapInterval = SDL_EGL_SetSwapInterval;
++    device->GL_GetSwapInterval = SDL_EGL_GetSwapInterval;
++    device->GL_SwapWindow = MALI_GLES_SwapWindow;
++    device->GL_DestroyContext = SDL_EGL_DestroyContext;
++
++    return device;
++}
++
++VideoBootStrap MALI_bootstrap = {
++    "mali",
++    "Mali fbdev EGL video driver",
++    MALI_Create,
++    NULL,
++    false
++};
++
++#endif // SDL_VIDEO_DRIVER_MALI
+diff --git a/src/video/mali-fbdev/SDL_malivideo.h b/src/video/mali-fbdev/SDL_malivideo.h
+new file mode 100644
+index 0000000..0ffdda7
+--- /dev/null
++++ b/src/video/mali-fbdev/SDL_malivideo.h
+@@ -0,0 +1,26 @@
++/*
++  Mali fbdev EGL video driver for SDL3.
++  Same licence as SDL (zlib).
++*/
++#include "SDL_internal.h"
++
++#ifndef SDL_malivideo_h_
++#define SDL_malivideo_h_
++
++#include "../SDL_sysvideo.h"
++#include "../SDL_egl_c.h"
++
++// Mali's fbdev EGL takes a pointer to this as its native window.
++typedef struct MALI_FbdevWindow
++{
++    unsigned short width;
++    unsigned short height;
++} MALI_FbdevWindow;
++
++struct SDL_WindowData
++{
++    MALI_FbdevWindow native_window;
++    EGLSurface egl_surface;
++};
++
++#endif // SDL_malivideo_h_

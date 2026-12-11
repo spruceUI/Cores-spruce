@@ -30,6 +30,7 @@ build_sdl3() {
   shift 3
   git clone -q --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL.git /tmp/sdl3
   git -C /tmp/sdl3 rev-parse HEAD > /output/sdl3-source-commit.txt
+  git -C /tmp/sdl3 apply /work/patches/sdl3/mali-fbdev-video-driver.patch
   grep -v CMAKE_INTERPROCEDURAL_OPTIMIZATION "$toolchain" > /tmp/sdl3-toolchain.cmake
   cmake -S /tmp/sdl3 -B /tmp/sdl3-build -DCMAKE_TOOLCHAIN_FILE=/tmp/sdl3-toolchain.cmake \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
