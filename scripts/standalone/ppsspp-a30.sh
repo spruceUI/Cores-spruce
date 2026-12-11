@@ -53,6 +53,7 @@ install -D -m 0755 /build/ppsspp/build/PPSSPPSDL /output/dist/PPSSPPSDL_A30
 arm-a30-linux-gnueabihf-strip -s /output/dist/PPSSPPSDL_A30
 mkdir -p "$(dirname /output/dist/assets)"
 cp -a /build/ppsspp/assets /output/dist/assets
+rm -f /output/dist/assets/debugger/.git
 (cd /output/dist && find . -type f | LC_ALL=C sort | while read -r file; do
   if arm-a30-linux-gnueabihf-readelf -h "$file" >/dev/null 2>&1; then
     arm-a30-linux-gnueabihf-readelf -d "$file" | awk -v file="${file#./}" '/\((NEEDED|SONAME)\)/ { match($0, /\[.*\]/); kind = ($2 ~ /NEEDED/) ? "needed" : "soname"; print file "\t" kind "\t" substr($0, RSTART + 1, RLENGTH - 2) }'

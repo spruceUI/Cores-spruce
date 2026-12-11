@@ -47,6 +47,7 @@ install -D -m 0755 /build/ppsspp/build/PPSSPPSDL /output/dist/PPSSPPSDL_Flip
 aarch64-flip-linux-gnu-strip -s /output/dist/PPSSPPSDL_Flip
 mkdir -p "$(dirname /output/dist/assets)"
 cp -a /build/ppsspp/assets /output/dist/assets
+rm -f /output/dist/assets/debugger/.git
 (cd /output/dist && find . -type f | LC_ALL=C sort | while read -r file; do
   if aarch64-flip-linux-gnu-readelf -h "$file" >/dev/null 2>&1; then
     aarch64-flip-linux-gnu-readelf -d "$file" | awk -v file="${file#./}" '/\((NEEDED|SONAME)\)/ { match($0, /\[.*\]/); kind = ($2 ~ /NEEDED/) ? "needed" : "soname"; print file "\t" kind "\t" substr($0, RSTART + 1, RLENGTH - 2) }'
