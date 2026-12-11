@@ -29,6 +29,8 @@ git -C /build/ppsspp apply --check /work/patches/ppsspp/common-8-sdl3-ttf-option
 git -C /build/ppsspp apply /work/patches/ppsspp/common-8-sdl3-ttf-optional.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-9-old-gles-headers.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/common-9-old-gles-headers.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/mali-1-fifo-present.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/mali-1-fifo-present.patch
 cd /build/ppsspp
 set +u +o pipefail
 printf '%s\n' 'set(CMAKE_SYSTEM_NAME Linux)' 'set(CMAKE_SYSTEM_PROCESSOR aarch64)' 'set(CMAKE_C_COMPILER aarch64-linux-gnu-gcc)' 'set(CMAKE_CXX_COMPILER aarch64-linux-gnu-g++)' 'set(CMAKE_FIND_ROOT_PATH /usr/aarch64-linux-gnu /usr/lib/aarch64-linux-gnu /usr)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)' 'set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY BOTH)' 'set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE BOTH)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)' 'set(PKG_CONFIG_EXECUTABLE /usr/bin/pkg-config)' 'set(ENV{PKG_CONFIG_PATH} "/usr/lib/aarch64-linux-gnu/pkgconfig")' 'set(ENV{PKG_CONFIG_LIBDIR} "/usr/lib/aarch64-linux-gnu/pkgconfig")' 'set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)' > /tmp/aarch64-toolchain.cmake
