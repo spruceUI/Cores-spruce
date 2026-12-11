@@ -1,0 +1,27 @@
+diff --git a/Common/GPU/OpenGL/gl3stub.c b/Common/GPU/OpenGL/gl3stub.c
+--- a/Common/GPU/OpenGL/gl3stub.c
++++ b/Common/GPU/OpenGL/gl3stub.c
+@@ -21,9 +21,22 @@
+ #if defined(USING_GLES2)
+ #if !PPSSPP_PLATFORM(IOS) && !PPSSPP_PLATFORM(SWITCH)
+ #include "EGL/egl.h"
++#include <dlfcn.h>
++#include <stddef.h>
++
++// PowerVR's eglGetProcAddress answers for extensions only; core entry points come from the library itself.
++static void *findProc(const char *name) {
++    static void *self;
++    void *proc = (void *)eglGetProcAddress(name);
++    if (proc)
++        return proc;
++    if (!self)
++        self = dlopen(NULL, RTLD_LAZY);
++    return self ? dlsym(self, name) : NULL;
++}
+ 
+ GLboolean gl3stubInit() {
+-    #define FIND_PROC(s) s = (void*)eglGetProcAddress(#s)
++    #define FIND_PROC(s) s = findProc(#s)
+     FIND_PROC(glReadBuffer);
+     FIND_PROC(glDrawRangeElements);
+     FIND_PROC(glTexImage3D);

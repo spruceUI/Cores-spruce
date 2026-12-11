@@ -23,8 +23,12 @@ git -C /build/ppsspp apply --check /work/patches/ppsspp/common-5-sigusr1-save-an
 git -C /build/ppsspp apply /work/patches/ppsspp/common-5-sigusr1-save-and-quit.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-6-sigusr2-toggle-pause-menu.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/common-6-sigusr2-toggle-pause-menu.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-5-vulkan-display-fallback.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-5-vulkan-display-fallback.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-8-sdl3-ttf-optional.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-8-sdl3-ttf-optional.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-9-old-gles-headers.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-9-old-gles-headers.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/fbdev-1-offscreen-display.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/fbdev-1-offscreen-display.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/flip-1-pause-menu-compact.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/flip-1-pause-menu-compact.patch
 cd /build/ppsspp
@@ -32,8 +36,10 @@ set +u +o pipefail
 SYSROOT=$(/opt/flip/bin/aarch64-flip-linux-gnu-gcc -print-sysroot)
 printf '%s\n' 'set(CMAKE_SYSTEM_NAME Linux)' 'set(CMAKE_SYSTEM_PROCESSOR aarch64)' 'set(CMAKE_C_COMPILER /opt/flip/bin/aarch64-flip-linux-gnu-gcc)' 'set(CMAKE_CXX_COMPILER /opt/flip/bin/aarch64-flip-linux-gnu-g++)' "set(CMAKE_SYSROOT $SYSROOT)" "set(CMAKE_FIND_ROOT_PATH $SYSROOT)" 'set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)' 'set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)' 'set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)' 'set(PKG_CONFIG_EXECUTABLE /usr/bin/pkg-config)' "set(ENV{PKG_CONFIG_SYSROOT_DIR} \"$SYSROOT\")" "set(ENV{PKG_CONFIG_LIBDIR} \"$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig\")" 'set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)' > /tmp/flip-toolchain.cmake
 export PATH="/opt/flip/bin:/opt/flip/aarch64-flip-linux-gnu/bin:${PATH}"
+build_sdl3 /tmp/flip-toolchain.cmake "$SYSROOT" /usr -DSDL_KMSDRM=OFF -DSDL_OPENGL=OFF -DSDL_OPENGLES=OFF -DSDL_VULKAN=OFF
+require_sdl3_drivers SDL_AUDIO_DRIVER_ALSA SDL_VIDEO_DRIVER_OFFSCREEN
 mkdir -p /build/ppsspp/build && cd /build/ppsspp/build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=/tmp/flip-toolchain.cmake -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DCMAKE_C_FLAGS=-Ofast -mcpu=cortex-a55 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_CXX_FLAGS=-Ofast -mcpu=cortex-a55 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections -flto=auto" -DUSING_GLES2=ON -DUSING_EGL=ON -DUSING_FBDEV=ON -DVULKAN=ON -DUSE_VULKAN_DISPLAY_KHR=ON -DUSING_X11_VULKAN=OFF -DUSE_WAYLAND_WSI=OFF -DBUILD_SHARED_LIBS=OFF -DUSE_SYSTEM_LIBPNG=OFF -DUSE_SYSTEM_FFMPEG=OFF -DUSE_DISCORD=OFF -DUSE_MINIUPNPC=OFF -DHEADLESS=OFF -DUNITTEST=OFF -DCMAKE_DISABLE_FIND_PACKAGE_SDL2_ttf=ON -DCMAKE_DISABLE_FIND_PACKAGE_Fontconfig=ON -DCMAKE_DISABLE_FIND_PACKAGE_X11=ON
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=/tmp/flip-toolchain.cmake -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DCMAKE_C_FLAGS=-Ofast -mcpu=cortex-a55 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_CXX_FLAGS=-Ofast -mcpu=cortex-a55 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections -flto=auto" -DUSING_GLES2=ON -DUSING_EGL=ON -DUSING_FBDEV=ON -DVULKAN=ON -DUSE_VULKAN_DISPLAY_KHR=ON -DUSING_X11_VULKAN=OFF -DUSE_WAYLAND_WSI=OFF -DBUILD_SHARED_LIBS=OFF -DUSE_SYSTEM_LIBPNG=OFF -DUSE_SYSTEM_FFMPEG=OFF -DUSE_DISCORD=OFF -DUSE_MINIUPNPC=OFF -DHEADLESS=OFF -DUNITTEST=OFF -DDISABLE_SDL3_TTF=ON "-DSDL3_DIR=$SYSROOT/usr/lib/cmake/SDL3" -DCMAKE_DISABLE_FIND_PACKAGE_Fontconfig=ON -DCMAKE_DISABLE_FIND_PACKAGE_X11=ON
 find . \( -name 'flags.make' -o -name 'build.ninja' \) -exec sed -i 's|-isystem |-I|g' {} +
 make -j"$(nproc)" PPSSPPSDL
 mkdir -p /output/dist

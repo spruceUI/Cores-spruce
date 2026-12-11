@@ -40,7 +40,7 @@ diff --git a/SDL/SDLMain.cpp b/SDL/SDLMain.cpp
 +				g_saveAndQuit = 0;
 +				if (PSP_IsInited() && (GetUIState() == UISTATE_INGAME || GetUIState() == UISTATE_PAUSEMENU)) {
 +					SaveState::SaveSlot(SaveState::GetGamePrefix(g_paramSFO), g_Config.iCurrentStateSlot,
-+						[](auto, auto) { g_QuitRequested = true; });
++						[](auto, auto, auto) { g_QuitRequested = true; });
 +				} else {
 +					g_QuitRequested = true;
 +				}
@@ -57,7 +57,7 @@ diff --git a/SDL/SDLMain.cpp b/SDL/SDLMain.cpp
 +				g_saveAndQuit = 0;
 +				if (PSP_IsInited() && (GetUIState() == UISTATE_INGAME || GetUIState() == UISTATE_PAUSEMENU)) {
 +					SaveState::SaveSlot(SaveState::GetGamePrefix(g_paramSFO), g_Config.iCurrentStateSlot,
-+						[](auto, auto) { g_QuitRequested = true; });
++						[](auto, auto, auto) { g_QuitRequested = true; });
 +				} else {
 +					g_QuitRequested = true;
 +				}

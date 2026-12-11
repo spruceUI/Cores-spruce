@@ -13,32 +13,36 @@ git clone --filter=blob:none --no-checkout https://github.com/hrydgard/ppsspp.gi
 checkout_source /build/ppsspp v2.0 -
 update_submodules /build/ppsspp --depth 1 -q
 git -C /build/ppsspp rev-parse HEAD > /output/source-commit.txt
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-c1-hide-cursor.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-c1-hide-cursor.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-c2-no-mute-secondary.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-c2-no-mute-secondary.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-c3-remap-pause-menu.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-c3-remap-pause-menu.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-c4-sigusr1-save-and-quit.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-c4-sigusr1-save-and-quit.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-c5-sigusr2-toggle-pause-menu.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-c5-sigusr2-toggle-pause-menu.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-2-hide-cursor.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-2-hide-cursor.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-3-no-mute-secondary.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-3-no-mute-secondary.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-4-remap-pause-menu.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-4-remap-pause-menu.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-5-sigusr1-save-and-quit.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-5-sigusr1-save-and-quit.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-6-sigusr2-toggle-pause-menu.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-6-sigusr2-toggle-pause-menu.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-8-sdl3-ttf-optional.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-8-sdl3-ttf-optional.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/common-9-old-gles-headers.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/common-9-old-gles-headers.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/fbdev-1-offscreen-display.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/fbdev-1-offscreen-display.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-1-fix-copy-image-crash.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/pvr-1-fix-copy-image-crash.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-2-fix-glgetstringi-crash.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/pvr-2-fix-glgetstringi-crash.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-3-gl3stub-use-sdl-proc.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-3-gl3stub-use-sdl-proc.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-4-no-alpha-channel.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-4-no-alpha-channel.patch
-git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-5-vulkan-display-fallback.patch
-git -C /build/ppsspp apply /work/patches/ppsspp/pvr-5-vulkan-display-fallback.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-3-gl3stub-core-procs.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/pvr-3-gl3stub-core-procs.patch
 cd /build/ppsspp
 set +u +o pipefail
 printf '%s\n' 'set(CMAKE_SYSTEM_NAME Linux)' 'set(CMAKE_SYSTEM_PROCESSOR aarch64)' 'set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc)' 'set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++)' 'set(CMAKE_SYSROOT /opt/sysroot)' 'set(CMAKE_FIND_ROOT_PATH /opt/sysroot)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)' 'set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)' 'set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)' 'set(PKG_CONFIG_EXECUTABLE /usr/bin/pkg-config)' 'set(ENV{PKG_CONFIG_SYSROOT_DIR} "/opt/sysroot")' 'set(ENV{PKG_CONFIG_LIBDIR} "/opt/sysroot/usr/lib/pkgconfig")' 'set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)' > /tmp/pvr-toolchain.cmake
 export PATH="/usr/bin:${PATH}"
+build_sdl3 /tmp/pvr-toolchain.cmake "/opt/sysroot" /usr -DSDL_KMSDRM=OFF -DSDL_OPENGL=OFF -DSDL_OPENGLES=OFF -DSDL_VULKAN=OFF
+require_sdl3_drivers SDL_AUDIO_DRIVER_ALSA SDL_VIDEO_DRIVER_OFFSCREEN
 mkdir -p /build/ppsspp/build && cd /build/ppsspp/build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=/tmp/pvr-toolchain.cmake -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DCMAKE_C_FLAGS=-O2 -mcpu=cortex-a53 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_CXX_FLAGS=-O2 -mcpu=cortex-a53 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections -static-libstdc++ -flto=auto" -DUSING_GLES2=ON -DUSING_EGL=OFF -DUSING_FBDEV=ON -DVULKAN=ON -DUSE_VULKAN_DISPLAY_KHR=ON -DUSING_X11_VULKAN=OFF -DUSE_WAYLAND_WSI=OFF -DBUILD_SHARED_LIBS=OFF -DUSE_SYSTEM_LIBPNG=OFF -DUSE_SYSTEM_FFMPEG=OFF -DUSE_DISCORD=OFF -DUSE_MINIUPNPC=OFF -DHEADLESS=OFF -DUNITTEST=OFF -DCMAKE_DISABLE_FIND_PACKAGE_SDL2_ttf=ON -DCMAKE_DISABLE_FIND_PACKAGE_Fontconfig=ON -DCMAKE_DISABLE_FIND_PACKAGE_X11=ON -DARM=ON -DARM64=ON -DMOBILE_DEVICE=OFF
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=/tmp/pvr-toolchain.cmake -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DCMAKE_C_FLAGS=-O2 -mcpu=cortex-a53 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_CXX_FLAGS=-O2 -mcpu=cortex-a53 -ffunction-sections -fdata-sections -fomit-frame-pointer -flto=auto -Wno-error" "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections -static-libstdc++ -flto=auto" -DUSING_GLES2=ON -DUSING_EGL=ON -DUSING_FBDEV=ON -DVULKAN=ON -DUSE_VULKAN_DISPLAY_KHR=ON -DUSING_X11_VULKAN=OFF -DUSE_WAYLAND_WSI=OFF -DBUILD_SHARED_LIBS=OFF -DUSE_SYSTEM_LIBPNG=OFF -DUSE_SYSTEM_FFMPEG=OFF -DUSE_DISCORD=OFF -DUSE_MINIUPNPC=OFF -DHEADLESS=OFF -DUNITTEST=OFF -DDISABLE_SDL3_TTF=ON "-DSDL3_DIR=/opt/sysroot/usr/lib/cmake/SDL3" -DCMAKE_DISABLE_FIND_PACKAGE_Fontconfig=ON -DCMAKE_DISABLE_FIND_PACKAGE_X11=ON -DARM=ON -DARM64=ON -DMOBILE_DEVICE=OFF
 find . \( -name 'flags.make' -o -name 'build.ninja' \) -exec sed -i 's|-isystem |-I|g' {} +
 make -j"$(nproc)" PPSSPPSDL
 mkdir -p /output/dist

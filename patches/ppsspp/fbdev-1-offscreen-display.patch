@@ -1,0 +1,237 @@
+diff --git a/SDL/SDLGLGraphicsContext.cpp b/SDL/SDLGLGraphicsContext.cpp
+--- a/SDL/SDLGLGraphicsContext.cpp
++++ b/SDL/SDLGLGraphicsContext.cpp
+@@ -15,6 +15,12 @@
+ 
+ #if defined(USING_EGL)
+ #include "EGL/egl.h"
++#if defined(USING_FBDEV)
++#include <fcntl.h>
++#include <linux/fb.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++#endif
+ #if !defined(USING_FBDEV) && !defined(__APPLE__) && !defined(PPSSPP_NO_X11)
+ #include <X11/Xlib.h>
+ #endif
+@@ -32,6 +38,14 @@ static EGLNativeDisplayType     g_Display       = nullptr;
+ static bool                     g_XDisplayOpen  = false;
+ static EGLNativeWindowType      g_Window        = (EGLNativeWindowType)nullptr;
+ static bool useEGLSwap = false;
++#if defined(USING_FBDEV)
++// Mali's fbdev EGL takes a pointer to this as its native window; others take null.
++struct FbdevWindow {
++	unsigned short width;
++	unsigned short height;
++};
++static FbdevWindow g_fbdevWindow;
++#endif
+ 
+ int CheckEGLErrors(const char *file, int line, std::string *errorMessage) {
+ 	EGLenum error;
+@@ -189,7 +203,12 @@ EGLConfig EGL_FindConfig(int *contextVersion, std::string *errorMessage) {
+ 	// Mali (ARM) seems to have compositing issues with alpha backbuffers.
+ 	// EGL_TRANSPARENT_TYPE doesn't help.
+ 	const char *vendorName = eglQueryString(g_eglDisplay, EGL_VENDOR);
++#if defined(USING_FBDEV)
++	// Straight to the framebuffer, where an alpha channel shows whatever is underneath.
++	const bool avoidAlphaGLES = true;
++#else
+ 	const bool avoidAlphaGLES = vendorName && !strcmp(vendorName, "ARM");
++#endif
+ 
+ 	EGLConfig best = nullptr;
+ 	int bestScore = 0;
+@@ -293,6 +312,25 @@ int8_t EGL_Init(SDL_Window *window, std::string *errorMessage) {
+ 	}
+ 
+ 	g_eglSurface = eglCreateWindowSurface(g_eglDisplay, eglConfig, g_Window, nullptr);
++#if defined(USING_FBDEV)
++	if (g_eglSurface == EGL_NO_SURFACE) {
++		int w = 0, h = 0;
++		SDL_GetWindowSize(window, &w, &h);
++		int fb = open("/dev/fb0", O_RDONLY);
++		if (fb >= 0) {
++			struct fb_var_screeninfo vinfo = {};
++			if (ioctl(fb, FBIOGET_VSCREENINFO, &vinfo) == 0 && vinfo.xres > 0 && vinfo.yres > 0) {
++				w = (int)vinfo.xres;
++				h = (int)vinfo.yres;
++			}
++			close(fb);
++		}
++		g_fbdevWindow.width = (unsigned short)w;
++		g_fbdevWindow.height = (unsigned short)h;
++		eglGetError();
++		g_eglSurface = eglCreateWindowSurface(g_eglDisplay, eglConfig, (EGLNativeWindowType)&g_fbdevWindow, nullptr);
++	}
++#endif
+ 	if (g_eglSurface == EGL_NO_SURFACE) {
+ 		CheckEGLErrors(__FILE__, __LINE__, errorMessage);
+ 		if (errorMessage) {
+@@ -339,6 +377,28 @@ void EGL_Close() {
+ #endif // USING_EGL
+ 
+ SDL_Window *CreateSDLGLWindowAndContext(int x, int y, int w, int h, int mode, int forceGLVersion, SDL_GLContext *glContextOut, std::string *errorMessage) {
++#if defined(USING_FBDEV) && defined(USING_EGL)
++	{
++		// The offscreen driver has no GL for these panels: a plain window, and EGL owns the context.
++		SDL_Window *fbWindow = SDL_CreateWindow("PPSSPP", w, h, (SDL_WindowFlags)(mode | SDL_WINDOW_HIDDEN));
++		if (!fbWindow) {
++			if (errorMessage) {
++				*errorMessage += StringFromFormat("SDL_CreateWindow failed: %s\n", SDL_GetError());
++			}
++			return nullptr;
++		}
++		SetGLCoreContext(false);
++		if (EGL_Open(fbWindow, errorMessage) != 0 || EGL_Init(fbWindow, errorMessage) != 0) {
++			EGL_Close();
++			SDL_DestroyWindow(fbWindow);
++			return nullptr;
++		}
++		useEGLSwap = true;
++		// Only a marker that there is a context: SDL never sees it.
++		*glContextOut = (SDL_GLContext)g_eglContext;
++		return fbWindow;
++	}
++#endif
+ 	// We start hidden because we have to try several windows.
+ 	// On Mac, full screen animates so each attempt is slow.
+ 	mode |= SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN;
+@@ -511,6 +571,12 @@ bool SDLGLGraphicsContext::InitSurface(WindowSystem winsys, void *data1, void *d
+ 	});
+ 	renderManager_->SetSwapIntervalFunction([&](int interval) {
+ 		INFO_LOG(Log::G3D, "SDL SwapInterval: %d", interval);
++#ifdef USING_EGL
++		if (useEGLSwap) {
++			eglSwapInterval(g_eglDisplay, interval);
++			return;
++		}
++#endif
+ 		SDL_GL_SetSwapInterval(interval);
+ 	});
+ 
+@@ -532,7 +598,9 @@ void SDLGLGraphicsContext::ShutdownAPI() {
+ #ifdef USING_EGL
+ 	EGL_Close();
+ #endif
++#if !(defined(USING_FBDEV) && defined(USING_EGL))
+ 	SDL_GL_DestroyContext(glContext_);
++#endif
+ 	glContext_ = nullptr;
+ 	window_ = nullptr;
+ }
+diff --git a/SDL/SDLMain.cpp b/SDL/SDLMain.cpp
+--- a/SDL/SDLMain.cpp
++++ b/SDL/SDLMain.cpp
+@@ -79,6 +79,13 @@ SDLJoystick *joystick = NULL;
+ #include "Core/HLE/sceUsbMic.h"
+ #include "UI/AudioCommon.h"
+ #include "SDLGLGraphicsContext.h"
++
++#if defined(USING_FBDEV)
++#include <fcntl.h>
++#include <linux/fb.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++#endif
+ #include "SDLUtil.h"
+ 
+ #include <SDL3/SDL_vulkan.h>
+@@ -1621,10 +1628,12 @@ static void ProcessSDLEvent(SDL_Window *window, const SDL_Event &event, InputSta
+ 				Native_UpdateScreenScale(new_width, new_height, UIScaleFactorToMultiplier(g_Config.iUIScaleFactor));
+ 			});
+ 
++#if !defined(USING_FBDEV)
+ 			// Set variable here in case fullscreen was toggled by hotkey
+ 			if (g_Config.bFullScreen != fullscreen) {
+ 				g_Config.bFullScreen = fullscreen;
+ 			}
++#endif
+ 
+ 			if (!g_Config.bFullScreen) {
+ 				int windowWidth = 0;
+@@ -2155,6 +2164,10 @@ int main(int argc, char *argv[]) {
+ 	bool landscape;
+ 	NativeGetAppInfo(&app_name, &app_name_nice, &landscape, &version);
+ 
++#if defined(USING_FBDEV)
++	// SDL3 has no video driver for these panels. SDL carries input and audio; EGL or Vulkan own the screen.
++	SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "offscreen", SDL_HINT_OVERRIDE);
++#endif
+ 	bool joystick_enabled = true;
+ 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO)) {
+ 		fprintf(stderr, "Failed to initialize SDL with joystick support. Retrying without.\n");
+@@ -2210,6 +2223,33 @@ int main(int argc, char *argv[]) {
+ 	g_DesktopHeight = displayMode->h;
+ 	g_RefreshRate = displayMode->refresh_rate;
+ 	SDL_free(displayIDs);
++#if defined(USING_FBDEV)
++	{
++		// The offscreen driver knows nothing about the panel: PPSSPP_DISPLAY_SIZE=WxH, else the framebuffer's size.
++		int fbWidth = 0, fbHeight = 0;
++		const char *sizeEnv = getenv("PPSSPP_DISPLAY_SIZE");
++		if (!sizeEnv || sscanf(sizeEnv, "%dx%d", &fbWidth, &fbHeight) != 2 || fbWidth <= 0 || fbHeight <= 0) {
++			fbWidth = fbHeight = 0;
++			int fb = open("/dev/fb0", O_RDONLY);
++			if (fb >= 0) {
++				struct fb_var_screeninfo vinfo = {};
++				if (ioctl(fb, FBIOGET_VSCREENINFO, &vinfo) == 0) {
++					fbWidth = (int)vinfo.xres;
++					fbHeight = (int)vinfo.yres;
++				}
++				close(fb);
++			}
++		}
++		if (fbWidth > 0 && fbHeight > 0) {
++			g_DesktopWidth = fbWidth;
++			g_DesktopHeight = fbHeight;
++		}
++		if (!(g_RefreshRate > 0.0f)) {
++			g_RefreshRate = 60.0f;
++		}
++		fprintf(stderr, "Info: panel %dx%d at %.2f Hz\n", g_DesktopWidth, g_DesktopHeight, g_RefreshRate);
++	}
++#endif
+ 
+ 	// TODO: Should only call this if we actually intend to use OpenGL.
+ 	SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
+@@ -2294,7 +2334,10 @@ int main(int argc, char *argv[]) {
+ 
+ 	// Use the setting from the config when initing the window.
+ 	if (g_Config.bFullScreen) {
++#if !defined(USING_FBDEV)
++		// An offscreen fullscreen window takes the driver's fixed mode, not the panel's size.
+ 		mode |= SDL_WINDOW_FULLSCREEN;
++#endif
+ 		g_display.pixel_xres = g_DesktopWidth;
+ 		g_display.pixel_yres = g_DesktopHeight;
+ 	}
+@@ -2377,7 +2420,12 @@ int main(int argc, char *argv[]) {
+ 		} else {
+ 			// Use a local copy of mode: this flag combination is Vulkan-specific, and if we fall back to
+ 			// OpenGL below, we don't want SDL_WINDOW_VULKAN to stick around and get OR'd in there too.
++#if defined(USING_FBDEV)
++			// VK_KHR_display draws to the panel; the offscreen driver has no Vulkan surface to give.
++			Uint32 vulkanMode = mode | SDL_WINDOW_HIDDEN;
++#else
+ 			Uint32 vulkanMode = mode | SDL_WINDOW_VULKAN | SDL_WINDOW_HIDDEN;
++#endif
+ 			window = SDL_CreateWindow("Initializing graphics...", w, h, (SDL_WindowFlags)vulkanMode);
+ 			if (!window) {
+ 				if (errorMessage) {
+diff --git a/SDL/SDLUtil.cpp b/SDL/SDLUtil.cpp
+--- a/SDL/SDLUtil.cpp
++++ b/SDL/SDLUtil.cpp
+@@ -59,6 +59,12 @@ bool DetermineVulkanWindowSystem(SDL_Window *window, WindowDesc *desc, std::stri
+ 	}
+ #endif
+ #endif  // VK_USE_PLATFORM_METAL_EXT
++#if defined(VK_USE_PLATFORM_DISPLAY_KHR)
++	desc->winsys = WINDOWSYSTEM_DISPLAY;
++	desc->data1 = nullptr;
++	desc->data2 = nullptr;
++	return true;
++#endif
+ 	if (errorMessage) {
+ 		*errorMessage = "Unable to determine Vulkan window system from SDL3 window properties";
+ 	}

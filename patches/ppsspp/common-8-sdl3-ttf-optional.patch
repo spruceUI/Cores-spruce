@@ -1,0 +1,12 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -398,7 +398,7 @@ endif()
+ 
+ # The Switch has no SDL3_ttf, and the UI falls back to the font atlas without it. The Mac draws text with
+ # Cocoa (TextDrawerCocoa) and doesn't need it.
+-if(SDL_LIB_TARGET AND NOT USE_LIBNX AND NOT MACOSX)
++if(SDL_LIB_TARGET AND NOT USE_LIBNX AND NOT MACOSX AND NOT DISABLE_SDL3_TTF)
+ 	find_package(SDL3_ttf QUIET)
+ 	if(NOT SDL3_ttf_FOUND)
+ 		if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND (EXISTS "/usr/bin/apt" OR EXISTS "/usr/bin/apt-get" OR EXISTS "/etc/debian_version"))
