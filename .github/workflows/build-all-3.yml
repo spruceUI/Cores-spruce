@@ -130,6 +130,13 @@ jobs:
     secrets:
       SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
+  core_arqpckt:
+    uses: ./.github/workflows/build-arqpckt.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
   core_arqgen:
     uses: ./.github/workflows/build-arqgen.yml
     with:
