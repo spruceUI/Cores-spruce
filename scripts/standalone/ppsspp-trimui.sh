@@ -35,6 +35,10 @@ git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-2-fix-glgetstringi-c
 git -C /build/ppsspp apply /work/patches/ppsspp/pvr-2-fix-glgetstringi-crash.patch
 git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-3-gl3stub-core-procs.patch
 git -C /build/ppsspp apply /work/patches/ppsspp/pvr-3-gl3stub-core-procs.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-4-vulkan-1.0-loader.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/pvr-4-vulkan-1.0-loader.patch
+git -C /build/ppsspp apply --check /work/patches/ppsspp/pvr-5-vulkan-present-wait.patch
+git -C /build/ppsspp apply /work/patches/ppsspp/pvr-5-vulkan-present-wait.patch
 cd /build/ppsspp
 set +u +o pipefail
 printf '%s\n' 'set(CMAKE_SYSTEM_NAME Linux)' 'set(CMAKE_SYSTEM_PROCESSOR aarch64)' 'set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc)' 'set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++)' 'set(CMAKE_SYSROOT /opt/sysroot)' 'set(CMAKE_FIND_ROOT_PATH /opt/sysroot)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)' 'set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)' 'set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)' 'set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)' 'set(PKG_CONFIG_EXECUTABLE /usr/bin/pkg-config)' 'set(ENV{PKG_CONFIG_SYSROOT_DIR} "/opt/sysroot")' 'set(ENV{PKG_CONFIG_LIBDIR} "/opt/sysroot/usr/lib/pkgconfig")' 'set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)' > /tmp/pvr-toolchain.cmake
