@@ -1,12 +1,13 @@
 diff --git a/Common/GPU/OpenGL/thin3d_gl.cpp b/Common/GPU/OpenGL/thin3d_gl.cpp
 --- a/Common/GPU/OpenGL/thin3d_gl.cpp
 +++ b/Common/GPU/OpenGL/thin3d_gl.cpp
-@@ -573,7 +573,7 @@ OpenGLContext::OpenGLContext(bool canChangeSwapInterval) : renderManager_(frameT
- 	caps_.setMaxFrameLatencySupported = true;
- 	caps_.dualSourceBlend = gl_extensions.ARB_blend_func_extended || gl_extensions.EXT_blend_func_extended;
- 	caps_.anisoSupported = gl_extensions.EXT_texture_filter_anisotropic;
--	caps_.framebufferCopySupported = gl_extensions.OES_copy_image || gl_extensions.NV_copy_image || gl_extensions.EXT_copy_image || gl_extensions.ARB_copy_image;
-+	caps_.framebufferCopySupported = (gl_extensions.OES_copy_image || gl_extensions.NV_copy_image || gl_extensions.EXT_copy_image || gl_extensions.ARB_copy_image) && glCopyImageSubDataOES != nullptr;
+@@ -588,7 +588,8 @@ OpenGLContext::OpenGLContext(bool canChangeSwapInterval) : renderManager_(frameT
+ 	// CheckGLExtensions points glCopyImageSubDataOES at the NV or EXT function if needed.
+ 	caps_.framebufferCopySupported = gl_extensions.OES_copy_image || gl_extensions.NV_copy_image || gl_extensions.EXT_copy_image;
+ #else
+-	caps_.framebufferCopySupported = gl_extensions.OES_copy_image;
++	// The PowerVR GE8300 lists the extension but has no glCopyImageSubDataOES.
++	caps_.framebufferCopySupported = gl_extensions.OES_copy_image && glCopyImageSubDataOES != nullptr;
+ #endif
  	caps_.framebufferBlitSupported = gl_extensions.blitFramebuffer || gl_extensions.NV_framebuffer_blit;
  	caps_.framebufferDepthBlitSupported = caps_.framebufferBlitSupported;
- 	caps_.framebufferStencilBlitSupported = caps_.framebufferBlitSupported;
