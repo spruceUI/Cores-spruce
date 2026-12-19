@@ -15,6 +15,7 @@ Build bot for libretro cores targeting spruceOS handheld devices. Builds 32-bit 
   recipes' images and the EasyRPG inputs (`easyrpg-*`) are on the same release
 - Each core has its own GitHub Actions workflow — trigger individually or use **Build All Cores** to build everything in parallel
 - Output: one zip per core containing `cores/` (armhf), `cores64/` (arm64), and a `.info` metadata file
+- Superwhizkid builds a single libretro core for each architecture and includes its replacement firmware as `BIOS/gamate_bios_swk.bin`. Both cores embed the same BIOS.
 - Built cores are uploaded to the `beta-{branch}` release
 - Core workflows have a `pr_to_spruce` input. When enabled, changed `.so` and `.info` files are proposed to `spruceUI/spruceOS` on `Development` under `RetroArch/.retroarch/{cores,cores64,info}`; no PR is created when the build matches the existing files
 - Some workflows default `core_ref` to a tested commit, built with its flags and patches (`patches/<core>/`); a blank `core_ref` builds upstream's latest

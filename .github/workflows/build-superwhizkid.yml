@@ -61,67 +61,78 @@ jobs:
           gunzip -c cores-armhf.tar.gz | docker load
 
       - name: Clone superwhizkid
+        env:
+          CORE_REF: ${{ inputs.core_ref }}
+          USE_LATEST: ${{ inputs.use_latest }}
         run: |
           git clone https://github.com/ryanmsartor/superwhizkid.git
-          if [ "${{ inputs.use_latest }}" = "true" ]; then REF=""; else REF="${{ inputs.core_ref }}"; fi
-          if [ -n "$REF" ]; then
-            git -C superwhizkid checkout "$REF"
+          if [ "$USE_LATEST" != "true" ] && [ -n "$CORE_REF" ]; then
+            git -C superwhizkid checkout "$CORE_REF"
           fi
-          mkdir -p output/info
-          cp superwhizkid/libretro/superwhizkid_libretro.info output/info/
-          cp superwhizkid/libretro/superwhizkid_dual_libretro.info output/info/
+
+      - name: Build replacement BIOS and generate core metadata
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cc65 zlib1g-dev
+          cd superwhizkid
+          cmake -S . -B build-bios -DCMAKE_BUILD_TYPE=Release \
+            -DSUPERWHIZKID_REPLACEMENT_BIOS=ON
+          cmake --build build-bios --parallel "$(nproc)" --target gamate-replacement-bios
+          if [ "$(stat -c %s build-bios/gamate_bios_swk.bin)" -ne 4096 ]; then
+            echo "::error::Replacement BIOS must be 4096 bytes"
+            exit 1
+          fi
+          python3 tools/embed-binary.py build-bios/gamate_bios_swk.bin \
+            build-bios/gamate_bios_swk_embedded.c
+          mkdir -p ../output/{BIOS,info}
+          cp build-bios/gamate_bios_swk.bin ../output/BIOS/
+          cp build-bios/superwhizkid_libretro.info ../output/info/
 
       - name: Build arm64
         run: |
           mkdir -p output/cores64
           docker run --rm \
-            -v ${{ github.workspace }}/superwhizkid:/src \
+            -v "${{ github.workspace }}/superwhizkid:/src" \
             -w /src \
             cores-arm64 \
             bash -c '
               set -euo pipefail
               apt-get update
-              apt-get install -y --no-install-recommends cc65 python3
-              cmake -S . -B build-arm64 -DCMAKE_BUILD_TYPE=Release
-              cmake --build build-arm64 --parallel "$(nproc)" --target superwhizkid_libretro superwhizkid_dual_libretro
+              apt-get install -y --no-install-recommends python3
+              cmake -S . -B build-arm64 -DCMAKE_BUILD_TYPE=Release \
+                -DSUPERWHIZKID_SWK_BIOS_C=/src/build-bios/gamate_bios_swk_embedded.c
+              cmake --build build-arm64 --parallel "$(nproc)" --target superwhizkid_libretro
             '
           cp superwhizkid/build-arm64/superwhizkid_libretro.so output/cores64/
-          cp superwhizkid/build-arm64/superwhizkid_dual_libretro.so output/cores64/
 
       - name: Build armhf
         run: |
           mkdir -p output/cores
           docker run --rm \
-            -v ${{ github.workspace }}/superwhizkid:/src \
+            -v "${{ github.workspace }}/superwhizkid:/src" \
             -w /src \
             cores-armhf \
             bash -c '
               set -euo pipefail
               apt-get update
-              apt-get install -y --no-install-recommends cc65 python3
+              apt-get install -y --no-install-recommends python3
               cmake -S . -B build-armhf -DCMAKE_BUILD_TYPE=Release \
+                -DSUPERWHIZKID_SWK_BIOS_C=/src/build-bios/gamate_bios_swk_embedded.c \
                 -DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard"
-              cmake --build build-armhf --parallel "$(nproc)" --target superwhizkid_libretro superwhizkid_dual_libretro
+              cmake --build build-armhf --parallel "$(nproc)" --target superwhizkid_libretro
             '
           cp superwhizkid/build-armhf/superwhizkid_libretro.so output/cores/
-          cp superwhizkid/build-armhf/superwhizkid_dual_libretro.so output/cores/
-          mkdir -p output/BIOS
-          cp superwhizkid/build-armhf/gamate_bios_swk_embedded.bin output/BIOS/gamate_bios_swk.bin
 
       - name: Check architectures and glibc floors
         run: |
-          newest_glibc() {
-            objdump -T "$1" 2>/dev/null \
-              | grep -o 'GLIBC_[0-9.]*' \
-              | sort -Vu \
-              | tail -1 \
-              || true
-          }
+          set -o pipefail
 
           require_floor() {
             file_path=$1
             maximum=$2
-            newest=$(newest_glibc "$file_path")
+            newest=$(readelf --dyn-syms --wide "$file_path" \
+              | awk 'match($0, /@GLIBC_[0-9.]+/) { print substr($0, RSTART + 1, RLENGTH - 1) }' \
+              | sort -Vu | tail -1)
             echo "$file_path: newest glibc symbol is ${newest:-none} (maximum GLIBC_$maximum)"
             if [ -n "$newest" ]; then
               version=${newest#GLIBC_}
@@ -142,36 +153,14 @@ jobs:
           }
           require_floor output/cores64/superwhizkid_libretro.so 2.31
           require_floor output/cores/superwhizkid_libretro.so 2.23
-          for core in superwhizkid_dual_libretro.so; do
-            file "output/cores64/$core" | grep -Eqi 'aarch64|ARM aarch64' || {
-              echo "::error::arm64 $core build is not aarch64"
-              exit 1
-            }
-            file "output/cores/$core" | grep -q 'ARM, EABI5' || {
-              echo "::error::armhf $core build is not 32-bit ARM"
-              exit 1
-            }
-            require_floor "output/cores64/$core" 2.31
-            require_floor "output/cores/$core" 2.23
-          done
 
       - name: Package and upload
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd output
-          CONTENTS=""
-          if [ -f cores64/superwhizkid_libretro.so ] || [ -f cores64/superwhizkid_dual_libretro.so ]; then CONTENTS="$CONTENTS cores64/"; fi
-          if [ -f cores/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_dual_libretro.so ]; then CONTENTS="$CONTENTS cores/"; fi
-          if [ -f info/superwhizkid_libretro.info ] || [ -f info/superwhizkid_dual_libretro.info ]; then CONTENTS="$CONTENTS info/"; fi
-          [ -f BIOS/gamate_bios_swk.bin ] && CONTENTS="$CONTENTS BIOS/"
-          if [ -f cores64/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_dual_libretro.so ] || [ -f cores/superwhizkid_libretro.so ] || [ -f cores/superwhizkid_dual_libretro.so ]; then
-            zip -r superwhizkid_libretro.zip $CONTENTS
-            gh release upload "beta-${{ github.ref_name }}" superwhizkid_libretro.zip --clobber
-          else
-            echo "::error::No builds succeeded for superwhizkid"
-            exit 1
-          fi
+          zip -r superwhizkid_libretro.zip cores64/ cores/ info/ BIOS/
+          gh release upload "beta-${{ github.ref_name }}" superwhizkid_libretro.zip --clobber
       - name: Open PR for changed spruceOS components
         if: success() && inputs.pr_to_spruce
         env:
