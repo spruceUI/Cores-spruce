@@ -10,7 +10,7 @@ export LC_ALL=C.UTF-8
 umask 022
 export CROSS=arm-a30-linux-gnueabihf SOURCE=/build/ppsspp BUILD_DIR=/tmp/standalone-build DIST=/output/dist
 git clone --filter=blob:none --no-checkout https://github.com/hrydgard/ppsspp.git /build/ppsspp
-checkout_source /build/ppsspp 0b85bb79579e3e89fe182f6a7b4e6b15b4bea169 -
+checkout_source /build/ppsspp 267700baf996270cbc17dc8df31d6f817f6a25b2 -
 update_submodules /build/ppsspp --depth 1 -q
 git -C /build/ppsspp rev-parse HEAD > /output/source-commit.txt
 git -C /build/ppsspp apply --check /work/patches/ppsspp/common-2-hide-cursor.patch
