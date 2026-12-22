@@ -214,6 +214,13 @@ jobs:
     secrets:
       SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
+  core_librexroar:
+    uses: ./.github/workflows/build-librexroar.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
   core_pokedaisy:
     uses: ./.github/workflows/build-pokedaisy.yml
     with:
