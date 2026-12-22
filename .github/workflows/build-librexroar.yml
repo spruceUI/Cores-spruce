@@ -1,0 +1,127 @@
+name: Build librexroar
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: 'Core git ref (commit/tag/branch, blank for latest)'
+        default: ''
+      pr_to_spruce:
+        description: 'Open a PR with changed components in spruceOS'
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      pr_to_spruce:
+        type: boolean
+        default: true
+      use_latest:
+        type: boolean
+        default: false
+      core_ref:
+        type: string
+        default: ''
+
+    secrets:
+      SPRUCEOS_TOKEN:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure beta release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="beta-${{ github.ref_name }}"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" \
+              --target "${{ github.ref_name }}" \
+              --title "Beta Build (${{ github.ref_name }})" \
+              --prerelease \
+              --notes "Core builds from ${{ github.ref_name }}" \
+            || true
+
+      - name: Download Docker images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download toolchains --pattern "cores-arm64.tar.gz" --dir .
+          gh release download toolchains --pattern "cores-armhf.tar.gz" --dir .
+
+      - name: Load Docker images
+        run: |
+          gunzip -c cores-arm64.tar.gz | docker load
+          gunzip -c cores-armhf.tar.gz | docker load
+
+      - name: Fetch librexroar
+        env:
+          CORE_REF: ${{ inputs.core_ref }}
+          USE_LATEST: ${{ inputs.use_latest }}
+        run: |
+          git clone https://github.com/ryanmsartor/librexroar.git librexroar
+          if [ "$USE_LATEST" != "true" ] && [ -n "$CORE_REF" ]; then
+            git -C librexroar fetch origin "$CORE_REF"
+            git -C librexroar checkout --detach FETCH_HEAD
+          fi
+          git -C librexroar submodule update --init --recursive
+          mkdir -p output/cores64 output/cores output/info
+          cp librexroar/libretro/librexroar_libretro.info output/info/
+
+      - name: Build ARM64
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/librexroar:/src" \
+            -w /src \
+            cores-arm64 \
+            bash -c '
+              set -euo pipefail
+              apt-get update
+              apt-get install -y --no-install-recommends automake
+              cmake -S . -B build-arm64 -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -flto" \
+                -DXROAR_CONFIGURE_HOST=aarch64-linux-gnu
+              cmake --build build-arm64 --parallel "$(nproc)" --target xroar_libretro
+            '
+          cp librexroar/build-arm64/librexroar_libretro.so output/cores64/
+
+      - name: Build ARMHF
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/librexroar:/src" \
+            -w /src \
+            cores-armhf \
+            bash -c '
+              set -euo pipefail
+              apt-get update
+              apt-get install -y --no-install-recommends automake
+              cmake -S . -B build-armhf -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -flto" \
+                -DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard" \
+                -DXROAR_CONFIGURE_HOST=arm-linux-gnueabihf
+              cmake --build build-armhf --parallel "$(nproc)" --target xroar_libretro
+            '
+          cp librexroar/build-armhf/librexroar_libretro.so output/cores/
+
+      - name: Package and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd output
+          zip -r librexroar_libretro.zip cores/ cores64/ info/
+          gh release upload "beta-${{ github.ref_name }}" librexroar_libretro.zip --clobber
+
+      - name: Open PR for changed spruceOS components
+        if: success() && inputs.pr_to_spruce
+        env:
+          SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+          CORE_NAME: 'librexroar'
+          CORE_REF: ${{ inputs.core_ref }}
+          USE_LATEST: ${{ inputs.use_latest }}
+        run: bash scripts/pr-to-spruce.sh output
