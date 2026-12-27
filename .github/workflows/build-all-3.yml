@@ -221,6 +221,20 @@ jobs:
     secrets:
       SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
+  core_thumbulator:
+    uses: ./.github/workflows/build-thumbulator.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_tetracheilostoma:
+    uses: ./.github/workflows/build-tetracheilostoma.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
   core_yabadabadoo:
     uses: ./.github/workflows/build-yabadabadoo.yml
     with:
