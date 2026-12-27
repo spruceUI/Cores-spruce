@@ -1,0 +1,26 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -35,6 +35,7 @@
+ 	target_sources(arq_dc PRIVATE src/jit/jit.c src/jit/a64/backend.c)
+ 	target_link_libraries(arq_dc PRIVATE arqulators-emit)
+ else()
++	target_compile_definitions(arq_dc PRIVATE ARQ_DC_NO_JIT)
+ 	target_sources(arq_dc PRIVATE src/jit/nojit.c)
+ endif()
+
+--- a/src/dc.c
++++ b/src/dc.c
+@@ -1683,4 +1683,5 @@
++#ifndef ARQ_DC_NO_JIT
+ // The recompiler's helpers for the FPU's arithmetic, one for each instruction so that each folds to it
+ // and a call site always calls the same one. The compiled code has added the clocks and checked that the
+ // FPU is enabled; each returns ~0, or after an exception the key of the block it goes to.
+ uint32_t jitFaultKey(struct DC*);
+@@ -1744,6 +1745,7 @@
+ 	case SH4_OP_FSRRA: return (const void*) dcJitFpuFSRRA;
+ 	default: return NULL;
+ 	}
+ }
++#endif
+
+ uint16_t dcJitFetch(struct DC* dc, uint32_t pc) {
