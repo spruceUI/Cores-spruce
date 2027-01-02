@@ -130,6 +130,111 @@ jobs:
     secrets:
       SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
 
+  core_arq3do:
+    uses: ./.github/workflows/build-arq3do.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqavr:
+    uses: ./.github/workflows/build-arqavr.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqcade:
+    uses: ./.github/workflows/build-arqcade.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqcmdr:
+    uses: ./.github/workflows/build-arqcmdr.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqdos:
+    uses: ./.github/workflows/build-arqdos.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqj2me:
+    uses: ./.github/workflows/build-arqj2me.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqlcd:
+    uses: ./.github/workflows/build-arqlcd.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqm68k:
+    uses: ./.github/workflows/build-arqm68k.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqmsx:
+    uses: ./.github/workflows/build-arqmsx.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqpalm:
+    uses: ./.github/workflows/build-arqpalm.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqpce:
+    uses: ./.github/workflows/build-arqpce.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqplug:
+    uses: ./.github/workflows/build-arqplug.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqvb:
+    uses: ./.github/workflows/build-arqvb.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqwasm:
+    uses: ./.github/workflows/build-arqwasm.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
+  core_arqz80:
+    uses: ./.github/workflows/build-arqz80.yml
+    with:
+      use_latest: ${{ inputs.use_latest }}
+    secrets:
+      SPRUCEOS_TOKEN: ${{ secrets.SPRUCEOS_TOKEN }}
+
   core_arqpckt:
     uses: ./.github/workflows/build-arqpckt.yml
     with:
